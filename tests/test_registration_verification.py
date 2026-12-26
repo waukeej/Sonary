@@ -18,6 +18,8 @@ def isolated(monkeypatch):
         db.execute(f'CREATE TEMP TABLE {table} (LIKE public.{table} INCLUDING ALL) ON COMMIT DROP')
     migration = (Path(__file__).parents[1] / 'migrations/006_security.sql').read_text()
     db.execute(migration.replace('BEGIN;', '').replace('COMMIT;', '').replace('CREATE TABLE ', 'CREATE TEMP TABLE '))
+    telegram = (Path(__file__).parents[1] / 'migrations/008_telegram.sql').read_text(encoding='utf-8')
+    db.execute(telegram.replace('BEGIN;', '').replace('COMMIT;', '').replace('CREATE TABLE ', 'CREATE TEMP TABLE '))
     app.before_request_funcs[None].insert(0, lambda: setattr(g, 'db', db))
     app.teardown_appcontext_funcs.clear()
     sent = []

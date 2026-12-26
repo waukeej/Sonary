@@ -1,5 +1,20 @@
 # Changelog
 
+## Sonary v0.1.55 — Telegram Update
+
+### Added
+
+- Migration 008, a standalone Windows polling bot and single-use Telegram linking.
+- Spoiler-protected OTP for enrollment, sign-in and Security Gate, with resend cooldown, alternative methods and recovery codes.
+- Telegram primary-factor selection, unlinking and separate security and ordinary notification preferences.
+
+### Changed since 0.1
+
+- Shared Jinja editors, OTP challenges, playback controls, menus, RU/EN strings and responsive settings.
+- Fixed-size Diary and Calendar cards, automatic single-track Wide view, scrollable summaries and one-way marquee with reduced-motion fallback.
+- Centered desktop controls, mobile dialog clearance and timed notifications.
+- Optional descriptions and safe form cancellation, including pending metadata reads and temporary cover previews.
+
 ## 0.1 — Security Update
 
 ### Added

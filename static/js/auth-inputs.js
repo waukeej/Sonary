@@ -20,8 +20,10 @@
     button.querySelector('[data-eye-slash]').setAttribute('hidden', '');
   });
   const enhance = root => {
+    if (root.matches?.('[data-otp] input')) sync(root);
     root.querySelectorAll('[data-otp] input').forEach(sync);
-    root.querySelectorAll('input[type="password"]').forEach(input => {
+    const passwords = root.matches?.('input[type="password"]') ? [root] : root.querySelectorAll('input[type="password"]');
+    passwords.forEach(input => {
       if (input.closest('.password-control')) return;
       const wrapper = document.createElement('span');
       wrapper.className = 'password-control';
@@ -49,11 +51,25 @@
   const cooldown = (button, update) => {
     let until = 0;
     const remaining = () => Math.max(0, Math.ceil((until - Date.now()) / 1000));
-    const tick = () => { update(remaining()); };
-    const timer = setInterval(() => { if (button.isConnected) tick(); else clearInterval(timer); }, 500);
+    let timer;
+    const tick = () => {
+      clearTimeout(timer);
+      if (!button.isConnected) return;
+      const seconds = remaining();
+      update(seconds);
+      if (seconds) timer = setTimeout(tick, Math.min(1000, Math.max(1, until - Date.now())));
+    };
+    const refreshLabel = () => { if (until) tick(); };
+    document.addEventListener('sonary:language', refreshLabel);
+    document.addEventListener('sonary:translations-ready', refreshLabel, {once:true});
+    window.addEventListener('pagehide', () => clearTimeout(timer));
+    window.addEventListener('pageshow', event => { if (event.persisted && until) tick(); });
     return { start(seconds = 60) { until = Date.now() + seconds * 1000; tick(); }, remaining };
   };
-  window.SonaryInputs = { sync, enhance, resetPasswords, cooldown };
+  const resendLabel = (seconds, sent) => seconds
+    ? t('Отправить повторно через {seconds} сек.').replace('{seconds}', seconds)
+    : t(sent ? 'Отправить повторно' : 'Отправить код');
+  window.SonaryInputs = { sync, enhance, resetPasswords, cooldown, resendLabel };
   document.addEventListener('DOMContentLoaded', () => {
     enhance(document);
     ['input', 'click', 'keyup', 'focusin'].forEach(type => document.addEventListener(type, event => sync(event.target)));

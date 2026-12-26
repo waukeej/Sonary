@@ -78,6 +78,12 @@ def failed(errors, track_id=None):
                                form_values=request.form), 400
     return diary_page(errors, request.form), 400
 
+@bp.post('/tracks/metadata')
+@login_required
+def metadata():
+    return jsonify(media.preview_tags(request.files.get('tag')))
+
+
 @bp.post('/tracks')
 @login_required
 def create():

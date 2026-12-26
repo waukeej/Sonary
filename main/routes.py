@@ -58,15 +58,3 @@ def track():
     if not rows:
         abort(404)
     return redirect(url_for('diary.detail', track_id=rows[0]['track_id']))
-
-
-@bp.get('/test_load')
-@login_required
-def test_load():
-    return render_template('test_load.html')
-
-
-@bp.get('/test_animation')
-@login_required
-def test_animation():
-    return render_template('test_animation.html')

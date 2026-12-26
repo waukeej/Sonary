@@ -1,4 +1,4 @@
-                                   
+/* --- СБРОС И БАЗОВЫЕ СТИЛИ --- */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -6,12 +6,12 @@
   font-family: Arial, sans-serif;
 }
 
-                                     
+/* 1. БЛОКИРУЕМ СКРОЛЛ НА СТРАНИЦЕ */
 html,
 body {
   height: 100vh;
   width: 100vw;
-  overflow: hidden;                                     
+  overflow: hidden; /* Запрещает скролл на самом body */
 }
 
 body {
@@ -55,7 +55,7 @@ button .text {
   display: none;
 }
 
-                                     
+/* --- ВЕРХНЯЯ ПАНЕЛЬ (HEADER) --- */
 .header {
   height: 60px;
   background-color: #fff;
@@ -65,8 +65,8 @@ button .text {
   justify-content: flex-end;
   padding: 0 20px;
   z-index: 10;
-  flex-shrink: 0;                   
-  overflow: hidden;                      
+  flex-shrink: 0; /* Не сжимается */
+  overflow: hidden; /* Скролл запрещен */
 }
 
 .logo-container {
@@ -90,14 +90,14 @@ button .text {
   object-fit: cover;
 }
 
-                                
+/* --- ОСНОВНОЙ КОНТЕЙНЕР --- */
 .main-container {
   display: flex;
   flex: 1;
-  overflow: hidden;                      
+  overflow: hidden; /* Скролл запрещен */
 }
 
-                                      
+/* --- БОКОВАЯ ПАНЕЛЬ (SIDEBAR) --- */
 .sidebar {
   width: 220px;
   background-color: #fff;
@@ -109,11 +109,11 @@ button .text {
   transition:
     width 0.3s ease,
     padding 0.3s ease;
-  flex-shrink: 0;                   
-  overflow: hidden;                      
+  flex-shrink: 0; /* Не сжимается */
+  overflow: hidden; /* Скролл запрещен */
 }
 
-                              
+/* Свернутое состояние меню */
 .sidebar.collapsed {
   width: 60px;
   padding: 15px 8px;
@@ -160,27 +160,27 @@ html.sidebar-expanded .sidebar.collapsed button .text {
   padding: 0;
 }
 
-                                       
+/* --- ОБЛАСТЬ КОНТЕНТА И ПЛЕЕРА --- */
 .content-wrapper {
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;                               
+  overflow: hidden; /* Запрещает внешний скролл */
 }
 
-                                         
+/* 2. ЕДИНСТВЕННАЯ ОБЛАСТЬ СО СКРОЛЛОМ */
 .content {
   flex: 1;
   padding: 20px;
-  overflow-y: auto;                                              
+  overflow-y: auto; /* Включаем вертикальный скролл ТОЛЬКО ТУТ */
   overflow-x: hidden;
   background-color: #fafafa;
   display: flex;
   flex-direction: column;
-  gap: 15px;                                                  
+  gap: 15px; /* Зазор между карточками, если их будет много */
 }
 
-                             
+/* --- КАРТОЧКА ЗАПИСИ --- */
 .track-card {
   border: 2px solid #333;
   border-radius: 8px;
@@ -313,7 +313,7 @@ html.sidebar-expanded .sidebar.collapsed button .text {
   letter-spacing: -1px;
 }
 
-                                       
+/* --- НИЖНИЙ ПЛЕЕР (PLAYER BAR) --- */
 .player-bar {
   height: 80px;
   background-color: #fff;
@@ -323,14 +323,12 @@ html.sidebar-expanded .sidebar.collapsed button .text {
   justify-content: space-between;
   padding: 10px 20px 5px 20px;
   position: relative;
-  flex-shrink: 0;                   
-  overflow: hidden;                      
+  flex-shrink: 0; /* Не сжимается */
+  overflow: hidden; /* Скролл запрещен */
 }
 
 .player-controls-container {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
 }
 
 .player-track-info {
@@ -677,12 +675,12 @@ html.sidebar-expanded .sidebar.collapsed button .text {
   padding: 0 24px;
 }
 
-                                                                                       
+/* Учитываем полосу прокрутки списка: правые элементы плеера идут по линии карточек. */
 .player-bar {
   padding-right: 53px;
 }
 
-                                                                 
+/* Общие опорные линии для верхних и нижних кнопок интерфейса. */
 .sidebar {
   padding-top: 10px;
   padding-bottom: 25px;
@@ -694,329 +692,6 @@ html.sidebar-expanded .sidebar.collapsed button .text {
 
 .filter-area .filter-bar > * {
   align-self: flex-start;
-}
-
-.card-controls {
-  margin-right: -15px;
-}
-
-.track-card {
-  container-type: inline-size;
-}
-
-.track-meta-badges {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
-}
-
-.track-meta-badges .badge {
-  width: 100%;
-  justify-content: center;
-}
-
-.card-controls {
-  margin-right: 0;
-}
-
-@container (max-width: 740px) {
-  .track-card-top {
-    display: grid;
-    grid-template-columns: 72px minmax(0, 1fr) 104px;
-    grid-template-areas:
-      "cover info meta"
-      "description description meta";
-    align-items: start;
-    gap: 16px;
-  }
-
-  .track-cover {
-    grid-area: cover;
-  }
-  .track-info {
-    grid-area: info;
-  }
-
-  .track-description {
-    grid-area: description;
-    height: 210px;
-    min-height: 210px;
-  }
-
-  .track-meta-badges {
-    grid-area: meta;
-    display: flex;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    gap: 8px;
-  }
-}
-
-                                                                           
-@container (min-width: 540px) and (max-width: 760px) {
-  .track-card {
-    padding: 10px;
-    gap: 8px;
-  }
-
-  .track-card-top {
-    display: grid;
-    grid-template-columns: 50px 70px minmax(0, 1fr) 196px;
-    grid-template-areas: "cover info description meta";
-    align-items: center;
-    gap: 10px;
-  }
-
-  .track-cover {
-    width: 50px;
-    height: 50px;
-  }
-
-  .track-info {
-    min-width: 0;
-  }
-
-  .track-title {
-    font-size: 14px;
-  }
-  .track-artist {
-    font-size: 11px;
-  }
-
-  .track-description {
-    height: 72px;
-    min-height: 0;
-    padding: 6px 8px;
-    font-size: 11px;
-  }
-
-  .track-meta-badges {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    flex: none;
-    gap: 6px;
-  }
-
-  .track-card .badge,
-  .track-card button {
-    height: 32px;
-    min-height: 32px;
-    font-size: 11px;
-  }
-
-  .track-card button {
-    width: 32px;
-  }
-
-  .track-card-bottom {
-    gap: 8px;
-  }
-  .card-controls {
-    gap: 6px;
-  }
-}
-
-                                                                            
-@container (max-width: 539px) {
-  .track-card {
-    padding: 10px;
-    gap: 8px;
-  }
-
-  .track-card-top {
-    grid-template-columns: 48px 84px minmax(0, 1fr) 76px;
-    gap: 8px;
-    grid-template-areas: "cover info description meta";
-  }
-
-  .track-cover {
-    width: 48px;
-    height: 48px;
-  }
-
-  .track-description {
-    height: 140px;
-    min-height: 140px;
-    padding: 6px 8px;
-    font-size: 11px;
-  }
-
-  .track-title {
-    font-size: 13px;
-  }
-  .track-artist {
-    font-size: 11px;
-  }
-
-  .track-meta-badges {
-    gap: 6px;
-  }
-
-  .track-card .badge,
-  .track-card button {
-    height: 30px;
-    min-height: 30px;
-    font-size: 10px;
-  }
-
-  .track-card button {
-    width: 30px;
-  }
-
-  .track-card-bottom {
-    gap: 6px;
-  }
-  .card-controls {
-    gap: 6px;
-  }
-}
-
-                                                                    
-@media (max-width: 540px) {
-  .track-card {
-    padding: 10px;
-    gap: 8px;
-  }
-
-  .track-card-top {
-    display: grid;
-    grid-template-columns: 48px 84px minmax(0, 1fr) 76px;
-    grid-template-areas: "cover info description meta";
-    align-items: start;
-    gap: 8px;
-  }
-
-  .track-cover {
-    grid-area: cover;
-    width: 48px;
-    height: 48px;
-  }
-
-  .track-info {
-    grid-area: info;
-  }
-
-  .track-description {
-    grid-area: description;
-    height: 140px;
-    min-height: 140px;
-    padding: 6px 8px;
-    font-size: 11px;
-  }
-
-  .track-meta-badges {
-    grid-area: meta;
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    gap: 6px;
-  }
-
-  .track-meta-badges .badge {
-    width: 100%;
-    height: 30px;
-    min-height: 30px;
-    justify-content: center;
-    font-size: 10px;
-  }
-
-  .track-card button {
-    width: 30px;
-    height: 30px;
-    min-height: 30px;
-    font-size: 10px;
-  }
-
-  .track-card-bottom {
-    gap: 6px;
-  }
-  .card-controls {
-    gap: 6px;
-  }
-}
-
-@container (max-width: 539px) {
-  .track-description {
-    height: 138px;
-    min-height: 138px;
-  }
-}
-
-@media (max-width: 540px) {
-  .track-description {
-    height: 138px;
-    min-height: 138px;
-  }
-}
-
-                                                                        
-.track-meta-badges {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-@container (min-width: 741px) and (max-width: 1000px) {
-  .track-card-top {
-    display: grid;
-    grid-template-columns: 65px minmax(96px, 110px) minmax(0, 1fr) minmax(
-        196px,
-        32%
-      );
-    grid-template-areas: "cover info description meta";
-    align-items: center;
-    gap: 12px;
-  }
-
-  .track-info {
-    min-width: 96px;
-    overflow: hidden;
-  }
-
-  .track-meta-badges {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    flex: none;
-    gap: 8px;
-  }
-
-  .track-description {
-    height: calc((var(--button-size) * 2) + 8px);
-    min-height: 0;
-  }
-}
-
-@container (max-width: 740px) {
-  .track-card-top {
-    display: grid;
-    grid-template-columns: 48px 84px minmax(0, 1fr) 104px;
-    grid-template-areas: "cover info description meta";
-    align-items: start;
-    gap: 8px;
-  }
-
-  .track-meta-badges {
-    display: grid;
-    grid-template-columns: 1fr;
-    flex: none;
-    gap: 8px;
-  }
-
-  .track-description {
-    height: calc((var(--button-size) * 4) + 24px);
-    min-height: calc((var(--button-size) * 4) + 24px);
-  }
-}
-
-@container (max-width: 539px) {
-  .track-meta-badges {
-    gap: 6px;
-  }
-
-  .track-description {
-    height: 138px;
-    min-height: 138px;
-  }
 }
 
 @media (max-width: 700px) {
@@ -1038,56 +713,9 @@ html.sidebar-expanded .sidebar.collapsed button .text {
     margin: -10px -10px 0;
     padding: 10px;
   }
-
-  .track-card {
-    padding: 14px 16px;
-  }
-
-  .track-card-top {
-    display: grid;
-    grid-template-columns: 72px minmax(0, 1fr) 104px;
-    grid-template-areas:
-      "cover info meta"
-      "description description meta";
-    align-items: start;
-    gap: 16px;
-  }
-
-  .track-cover {
-    grid-area: cover;
-  }
-  .track-info {
-    grid-area: info;
-  }
-
-  .track-description {
-    grid-area: description;
-    height: 210px;
-    min-height: 210px;
-    align-items: flex-start;
-  }
-
-  .track-meta-badges {
-    grid-area: meta;
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    gap: 8px;
-  }
-
-  .track-meta-badges .badge,
-  .track-meta-badges .action-btn {
-    width: 100%;
-  }
-
-  .card-controls {
-    margin-right: 0;
-  }
 }
 
-                                                   
+/* Профиль и настройки, перенесённые из Sonchan. */
 .header {
   justify-content: space-between;
 }
@@ -1362,7 +990,7 @@ html.sidebar-expanded .sidebar.collapsed button .text {
   }
 }
 
-                                                                          
+/* Выпадающее меню аватара не обрезается шапкой и всегда выше контента. */
 .header {
   overflow: visible;
   z-index: 50;
@@ -1375,7 +1003,7 @@ html.sidebar-expanded .sidebar.collapsed button .text {
   z-index: 70;
 }
 
-                                                  
+/* Настройки в общей светлой стилистике Sonary. */
 .settings-modal {
   background: rgb(0 0 0 / 28%);
 }
@@ -1402,7 +1030,7 @@ html.sidebar-expanded .sidebar.collapsed button .text {
   color: #333;
 }
 
-                                                          
+/* Кнопка закрытия настроек в общей палитре интерфейса. */
 .settings-close {
   display: grid;
   width: var(--button-size);
@@ -1559,17 +1187,11 @@ button.is-active .bi {
   height: auto;
 }
 
-.content.diary-page.grid-view .track-card {
-  min-width: 0;
-  width: 100%;
-  height: 100%;
-}
-
 #viewToggleBtn[hidden] {
   display: none !important;
 }
 
-                                                                         
+/* Переключение представления не должно выглядеть как активная кнопка. */
 #viewToggleBtn,
 #viewToggleBtn.is-active,
 #viewToggleBtn:active {
@@ -1597,7 +1219,7 @@ button.is-active .bi {
   display: flex;
   flex-direction: column;
   width: min(680px, 100%);
-  max-height: min(92vh, 820px);
+  max-height: min(92dvh, 820px);
   overflow: hidden;
   border: 2px solid var(--theme-border);
   border-radius: 10px;
@@ -1605,7 +1227,7 @@ button.is-active .bi {
   color: var(--theme-text);
 }
 
-                                                                          
+/* Единое появление и закрытие окон. Состояния переключает SonaryModal. */
 .settings-modal,
 .creation-modal,
 .playlist-track-picker {
@@ -1643,6 +1265,7 @@ button.is-active .bi {
 }
 .creation-header,
 .creation-footer {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1666,6 +1289,10 @@ button.is-active .bi {
   padding: 0;
 }
 .creation-body {
+  min-height: 0;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
   display: grid;
   gap: 15px;
   overflow-y: auto;
@@ -1791,7 +1418,7 @@ button.is-active .bi {
   gap: 12px;
 }
 
-                                                                                                       
+/* Одинаковая, ненавязчивая прокрутка: место под неё стабильно, ползунок виден только при наведении. */
 .content,
 .creation-body,
 .playlist-track-list,
@@ -1841,23 +1468,6 @@ button.is-active .bi {
   background-clip: padding-box;
 }
 
-                                                                       
-.content,
-.creation-body,
-.playlist-track-list,
-.track-long-text {
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-
-.content::-webkit-scrollbar,
-.creation-body::-webkit-scrollbar,
-.playlist-track-list::-webkit-scrollbar,
-.track-long-text::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
 .track-upload-wide {
   width: 100%;
   box-sizing: border-box;
@@ -1948,7 +1558,7 @@ button.is-active .bi {
   font-weight: 700;
 }
 
-                                                      
+/* Единая рамка для всех элементов форм в модалках. */
 .creation-window .creation-body input:not([type="range"]),
 .creation-window .creation-body textarea,
 .creation-window .creation-body select,
@@ -1975,6 +1585,9 @@ button.is-active .bi {
   border-color: var(--theme-accent);
 }
 .add-tracks-placeholder {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0 14px;
   justify-self: start;
   display: inline-flex;
   align-items: center;
@@ -2776,7 +2389,7 @@ button.is-active .bi {
   }
 }
 
-                                             
+/* Поэлементная загрузка карточек профиля. */
 .profile-track-cover,
 .profile-playlist > div {
   position: relative;
@@ -2889,7 +2502,7 @@ button.is-active .bi {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-                                                                          
+/* Вид сетки у плейлистов применяется только к карточкам, не к content. */
 .content.playlists-page,
 .content.playlists-page.grid-view {
   display: flex;
@@ -2904,7 +2517,7 @@ button.is-active .bi {
   width: 100%;
 }
 
-                                                                       
+/* filter-area выходит за внутренние отступы content с обеих сторон. */
 .playlists-page .filter-area {
   width: calc(100% + 40px);
 }
@@ -2913,7 +2526,7 @@ button.is-active .bi {
   margin-top: 0;
 }
 
-                                                    
+/* Возвращаем видимую прокрутку основной области. */
 .content {
   scrollbar-width: thin;
   scrollbar-color: var(--theme-border) transparent;
@@ -3207,7 +2820,7 @@ img.playlist-art {
   }
 }
 
-                                                                                  
+/* Все элементы, ведущие на другую страницу, визуально обозначаются указателем. */
 a[href],
 [onclick],
 .track-card,
@@ -3237,7 +2850,7 @@ body {
   overflow-x: hidden;
 }
 
-                                                              
+/* Компонентные окна: разметка хранится в templates/modals. */
 .playlist-track-picker[hidden] {
   display: none !important;
 }
@@ -3313,14 +2926,28 @@ body {
   border-radius: 50%;
 }
 .profile-edit-window {
-  display: block !important;
-  width: min(680px, calc(100vw - 32px)) !important;
-  max-height: calc(100vh - 32px);
+  display: block;
+  width: min(680px, calc(100vw - 32px));
+  min-height: 0;
+  max-height: calc(100dvh - 32px);
   overflow: auto;
 }
 .profile-edit-window .settings-content {
   display: block;
   padding: 22px;
+}
+.profile-edit-window .settings-content > h2,
+.profile-edit-actions {
+  position: sticky;
+  z-index: 1;
+  background: var(--theme-surface);
+}
+.profile-edit-window .settings-content > h2 {
+  top: 0;
+  padding-right: 36px;
+}
+.profile-edit-actions {
+  bottom: 0;
 }
 .profile-edit-form {
   display: grid;
@@ -3509,7 +3136,7 @@ body {
   margin: 0;
 }
 
-                                                                   
+/* Кнопки треков профиля совпадают со строками треков плейлиста. */
 .profile-track {
   grid-template-columns: 48px minmax(0, 1fr) 48px auto;
 }
@@ -3543,7 +3170,7 @@ body {
   padding-right: 20px;
 }
 
-                                                                          
+/* Единый вид всех квадратных кнопок с иконкой на любом размере экрана. */
 .ui-square-button {
   width: var(--button-size) !important;
   min-width: var(--button-size) !important;
@@ -3577,7 +3204,7 @@ body {
   }
 }
 
-                                                                
+/* Unified track action buttons in profile and playlist rows. */
 .playlist-track-actions,
 .profile-track-actions {
   display: flex;
@@ -3616,7 +3243,7 @@ body {
   }
 }
 
-                                                                    
+/* Equal-width header badges for track and playlist detail pages. */
 .track-detail-info,
 .playlist-hero-info {
   min-width: 0;

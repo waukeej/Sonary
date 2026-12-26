@@ -14,10 +14,10 @@ def setup():
         connection = get_db()
         g.pop('db')
     connection.execute('BEGIN')
-                                                                                              
+    # Shadow production tables in this connection only; real rows and files are never touched.
     for table in ('users', 'tracks'):
         connection.execute(sql.SQL('CREATE TEMP TABLE {} (LIKE public.{} INCLUDING ALL) ON COMMIT DROP').format(sql.Identifier(table), sql.Identifier(table)))
-                                                                                  
+    # Preserve constraint names used by existing duplicate-identity error mapping.
     source_indexes = connection.execute("SELECT indexname,indexdef FROM pg_indexes WHERE schemaname='public' AND tablename='users'").fetchall()
     temporary_indexes = connection.execute("SELECT schemaname,indexname,indexdef FROM pg_indexes WHERE schemaname LIKE 'pg_temp_%' AND tablename='users' AND schemaname=pg_my_temp_schema()::regnamespace::text").fetchall()
     for original in source_indexes:
@@ -111,7 +111,7 @@ def test_login_identity_precheck_is_only_a_hint(setup):
     assert unknown.json['exists'] is False
     assert unknown.json['field'] == 'identity'
     assert 'не найден' in unknown.json['error']
-                                                                    
+    # Email identities advance without disclosing account existence.
     assert post(client, 'check-identity', {'identity': 'unknown@example.test'}).status_code == 200
     assert post(client, 'register', values).status_code == 201
     assert post(client, 'logout', {}).status_code == 200

@@ -1,7 +1,7 @@
 from flask import Blueprint, g, request, session, jsonify, url_for
 from flask_wtf.csrf import generate_csrf
 from auth import queries, services
-from auth import security
+from auth import security, telegram_delivery
 from auth import registration
 
 bp = Blueprint('auth', __name__, url_prefix='/auth')
@@ -23,6 +23,7 @@ def signed_in(user_id):
     session['user_id'] = user_id
     session['security_reminder'] = True
     session.permanent = True
+    telegram_delivery.send_system_notification(user_id, 'login')
     return jsonify(redirect=url_for('main.diary'))
 
 
@@ -90,7 +91,7 @@ def second_factor():
 
 @bp.post('/second-factor/resend')
 def second_factor_resend():
-    result, status = security.resend_login()
+    result, status = security.resend_login(request.form.get('method'))
     return jsonify(result), status
 
 

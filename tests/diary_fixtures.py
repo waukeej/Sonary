@@ -18,7 +18,7 @@ def png_bytes(color='orange'):
     return output.getvalue()
 
 def mp3_bytes(tags=False):
-                                                                              
+    # Forty MPEG-1 Layer III 128 kbps/44.1 kHz silent frames, no ID3 required.
     content = (b'\xff\xfb\x90\x64' + b'\x00' * 413) * 40
     if not tags:
         return content

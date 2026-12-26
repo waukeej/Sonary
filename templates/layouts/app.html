@@ -6,29 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="{{ url_for('static', filename='js/navigation.js') }}"></script>
   <style>
-    .sonary-frame .player-bar,
-    .sonary-frame body > .header,
-    .sonary-frame .main-container > .sidebar {
-      display: none !important;
-    }
-
-    .sonary-frame .main-container,
-    .sonary-frame .content-wrapper {
-      min-height: 0;
-      min-width: 0;
-      margin: 0 !important;
-    }
-
-    .sonary-frame {
-      --mobile-player-height: 0px !important;
-    }
+    .sonary-frame .player-bar,.sonary-frame body > .header,.sonary-frame .main-container > .sidebar{display:none!important}
+    .sonary-frame .main-container,.sonary-frame .content-wrapper{min-height:0;min-width:0;margin:0!important}
+    .sonary-frame{--mobile-player-height:0px!important}
   </style>
   <title>{% block title %}Sonary{% endblock %}</title>
-  <script>
-    if (localStorage.getItem("sonary-sidebar-collapsed") === "false") {
-      document.documentElement.classList.add("sidebar-expanded");
-    }
-  </script>
+  <script>if(localStorage.getItem('sonary-sidebar-collapsed')==='false')document.documentElement.classList.add('sidebar-expanded');</script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-dark.css') }}" id="theme-stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app-unified.css') }}">
@@ -37,10 +20,12 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/progress-sliders.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-modals.css') }}">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/security.css') }}">
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-light.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/player-volume.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/security.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/music-layout.css') }}">
+  <script defer src="{{ url_for('static', filename='js/music-marquee.js') }}"></script>
   <script src="{{ url_for('static', filename='js/preferences.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/localization.js') }}"></script>
 </head>
@@ -92,10 +77,8 @@
   <script src="{{ url_for('static', filename='js/queue-action-menu.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/button-enhancements.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/mobile-navigation.js') }}" defer></script>
-                                                                                        
-  {% if diary_activity %}
-    <script id="diaryActivityData" type="application/json">{{ diary_activity|tojson }}</script>
-  {% endif %}
+  {# Decorative loading skeletons are disabled; keep loading-state.js for future use. #}
+  {% if diary_activity %}<script id="diaryActivityData" type="application/json">{{ diary_activity|tojson }}</script>{% endif %}
   <script src="{{ url_for('static', filename='js/activity-data.js') }}" defer></script>
   {% block scripts %}{% endblock %}
 </body>

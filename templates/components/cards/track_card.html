@@ -1,55 +1,24 @@
 {% macro track_card(track) -%}
-  <article
-    class="track-card"
-    data-track-id="{{ track.id }}"
-    data-href="{{ track.detail_url }}"
-    data-audio-url="{{ track.audio_url }}"
-  >
-    <div class="track-card-top">
-      <img
-        class="track-cover"
-        src="{{ track.cover }}"
-        alt="Обложка {{ track.title }}"
-      />
-      <div class="track-info">
-        <div class="track-title">{{ track.title }}</div>
-        <div class="track-artist">{{ track.artist }}</div>
-      </div>
-      <div class="track-description" data-no-i18n>{{ track.description }}</div>
-      <div class="track-meta-badges">
-        <div class="badge">{{ track.date }}</div>
-        <div class="badge">{{ track.time }}</div>
-        <div class="badge">{{ track.mood }}</div>
-        <div class="badge">{{ track.rating }}/10</div>
-      </div>
-    </div>
-    <div class="track-card-bottom">
-      <span class="time-stamp">0:00</span
-      ><input
-        class="card-progress-container track-progress-slider"
-        type="range"
-        min="0"
-        max="100"
-        value="0"
-        step="1"
-        data-duration="{{ track.duration_seconds }}"
-        aria-label="Позиция трека"
-      /><span class="time-stamp">−{{ track.duration }}</span>
-      <div class="card-controls">
-        <button class="card-play-btn" type="button" aria-label="Воспроизвести">
-          <i class="bi bi-play-fill"></i></button
-        ><button class="card-like-btn" type="button" aria-label="Нравится">
-          <i class="bi bi-heart"></i></button
-        ><button
-          class="card-menu-btn"
-          type="button"
-          aria-label="Добавить в плейлист"
-        >
-          <i class="bi bi-plus-lg"></i></button
-        ><button type="button" aria-label="Добавить в очередь">
-          <i class="bi bi-music-note-list"></i>
-        </button>
-      </div>
-    </div>
-  </article>
+<article class="track-card" data-track-id="{{ track.id }}" data-href="{{ track.detail_url }}" data-audio-url="{{ track.audio_url }}">
+  <div class="track-card-top">
+    <img class="track-cover" src="{{ track.cover }}" alt="Обложка {{ track.title }}">
+    <div class="track-info" data-no-i18n><div class="track-title">{{ track.title }}</div><div class="track-artist">{{ track.artist }}</div></div>
+    <div class="track-description" tabindex="0" data-no-i18n>{{ track.description }}</div>
+    <div class="track-meta-badges"><div class="badge">{{ track.date }}</div><div class="badge">{{ track.time }}</div><div class="badge">{{ track.mood }}</div><div class="badge">{{ track.rating }}/10</div></div>
+  </div>
+  <div class="track-card-bottom"><span class="time-stamp">0:00</span>{{ progress(track.duration_seconds) }}<span class="time-stamp">−{{ track.duration }}</span><div class="card-controls">{{ track_actions(true) }}</div></div>
+</article>
+{%- endmacro %}
+
+{% macro track_actions(diary=false) -%}
+  <button {% if diary %}class="card-play-btn"{% endif %} type="button" aria-label="Воспроизвести"><i class="bi bi-play-fill"></i></button>
+  <button class="card-like-btn track-like-action" type="button" aria-label="Добавить в понравившиеся"><i class="bi bi-heart"></i></button>
+  <button {% if diary %}class="card-menu-btn"{% endif %} type="button" aria-label="Добавить в плейлист"><i class="bi bi-plus-lg"></i></button>
+  <button class="track-queue-action" type="button" aria-label="Добавить в очередь"><i class="bi bi-music-note-list"></i></button>
+{%- endmacro %}
+
+{% macro progress(duration, player=false) -%}
+<input class="{{ '' if player else 'card-' }}progress-container track-progress-slider"
+       type="range" min="0" max="100" step="1" value="{{ 45 if player else 0 }}" data-duration="{{ duration }}"
+       aria-label="{{ 'Позиция воспроизведения' if player else 'Позиция трека' }}">
 {%- endmacro %}

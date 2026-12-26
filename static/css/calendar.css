@@ -289,19 +289,15 @@
   border-radius: 7px;
   color: var(--theme-text-muted);
 }
-.calendar-records-window,
-#playlistCreationModal .creation-window {
+.calendar-records-window {
   height: min(760px, calc(100vh - 48px));
   max-height: min(760px, calc(100vh - 48px));
 }
 .calendar-records-window {
   width: min(1100px, 100%);
 }
-#playlistCreationModal .creation-window {
-  width: min(680px, 100%);
-}
-.calendar-records-body,
-#playlistCreationModal .creation-body {
+
+.calendar-records-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -497,18 +493,14 @@
   .calendar-records-modal {
     padding: 12px;
   }
-  .calendar-records-window,
-  #playlistCreationModal .creation-window {
+  .calendar-records-window {
     height: calc(100dvh - 48px);
     max-height: calc(100dvh - 48px);
   }
   .calendar-records-body {
     padding: 12px;
   }
-  .calendar-record-card .track-description {
-    height: 84px;
-    min-height: 84px;
-  }
+
   .profile-activity {
     margin-top: 20px;
     padding: 14px;

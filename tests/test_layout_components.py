@@ -1,4 +1,4 @@
-                                                                               
+"""Rendered shared-card contracts; browser checks cover actual CSS geometry."""
 import unittest
 from pathlib import Path
 from html.parser import HTMLParser
@@ -52,5 +52,7 @@ class LayoutComponentsTests(unittest.TestCase):
                 self.assertEqual(sum(tag == 'article' and attrs.get('class') == 'profile-track sonary-queue-item' for tag, attrs in tags), count)
                 self.assertEqual(sum(attrs.get('class') == 'profile-track-cover' for tag, attrs in tags), count)
                 self.assertEqual(sum('data-queue-play' in attrs for tag, attrs in tags), count)
-                self.assertEqual(sum('data-queue-remove' in attrs for tag, attrs in tags), count)
+                # Queue removal is a swipe gesture. The handle is reserved for reordering.
+                self.assertEqual(sum(attrs.get('class') == 'sonary-drag-handle' for _, attrs in tags), count)
+                self.assertEqual(sum('data-queue-duration' in attrs for _, attrs in tags), count)
                 self.assertFalse(any('data-href' in attrs for tag, attrs in tags))

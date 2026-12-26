@@ -1,11 +1,11 @@
-# Sonary
+# Sonary v0.1.55 — Telegram Update
 
-Sonary is a music diary for personal audio recordings, impressions of music, and personal collections. Version **0.1 — Security Update** builds on the first public development release.
+Sonary is a personal music diary. This release adds Telegram as an optional second factor.
 
 ## Features
 
 - Email-verified registration, login, and logout with password hashing, sessions, and CSRF protection.
-- Optional authenticator (TOTP) and email OTP two-factor authentication, with one-time recovery codes.
+- Optional Telegram, authenticator (TOTP) and email OTP two-factor authentication, with one-time recovery codes.
 - Password/factor Security Gate and a 120-second recent-verification window for security settings.
 - Shared six-digit OTP controls, password visibility toggles, and localized authentication flows.
 - MP3/WAV uploads with cover art, descriptions, entry dates, ratings, and predefined moods.
@@ -17,7 +17,7 @@ Sonary is a music diary for personal audio recordings, impressions of music, and
 - Mood filtering and diary sorting by rating or duration.
 - A responsive interface with RU/EN localization and System/Light/Dark themes.
 
-Some elements intended for future functionality remain as placeholders. General settings (theme and language) and Security are available; Edit Profile is a separate interface. Telegram authentication, social login, moderation, password reset, and general notifications are not implemented.
+Some elements intended for future functionality remain as placeholders. General settings (theme and language) and Security are available; Edit Profile is a separate interface. Telegram supports security alerts and a separate preference for ordinary notifications. Social login, moderation and password reset remain unavailable.
 
 ## Tech Stack
 
@@ -68,34 +68,51 @@ Store the result only in your local `.env` file. Do not publish it. Use `SESSION
 
 Configure `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM`, and the provider’s credentials (`MAIL_USERNAME`, `MAIL_PASSWORD`) locally. Use STARTTLS (`MAIL_USE_TLS=true`, `MAIL_USE_SSL=false`) or implicit TLS (`MAIL_USE_TLS=false`, `MAIL_USE_SSL=true`), never both. `MAIL_TIMEOUT` defaults to 10 seconds. New registrations require successful email verification and therefore working SMTP. See [Security Update deployment notes](SECURITY_UPDATE.md) for configuration and failure behavior.
 
-5. Configure PostgreSQL. Connect with `psql -U postgres` (or another available local administrator). Create a dedicated owner and a **new empty database**:
+5. Configure PostgreSQL. **For an existing database, skip database creation and schema.sql. See the upgrade instructions below.** Connect with `psql -U postgres` (or another available local administrator). Create a dedicated owner and a **new empty database**:
 
 ```sql
 CREATE ROLE sonary LOGIN;
 \password sonary
-CREATE DATABASE sonary OWNER sonary;
+CREATE DATABASE "Users" OWNER sonary;
 \q
 ```
 
 The `\password` command prompts for a password interactively. Enter the same password in `DB_PASSWORD` in your `.env` file. Apply the schema:
 
 ```sh
-psql -h localhost -U sonary -d sonary -v ON_ERROR_STOP=1 -f schema.sql
-psql -h localhost -U sonary -d sonary -v ON_ERROR_STOP=1 -f migrations/006_security.sql
-psql -h localhost -U sonary -d sonary -v ON_ERROR_STOP=1 -f migrations/007_registration_verification.sql
+psql -h localhost -U sonary -d Users -v ON_ERROR_STOP=1 -f schema.sql
+psql -h localhost -U sonary -d Users -v ON_ERROR_STOP=1 -f migrations/006_security.sql
+psql -h localhost -U sonary -d Users -v ON_ERROR_STOP=1 -f migrations/007_registration_verification.sql
+psql -h localhost -U sonary -d Users -v ON_ERROR_STOP=1 -f migrations/008_telegram.sql
 ```
 
-`schema.sql` contains the baseline structure of five tables, including constraints and indexes, with **no data**. It initializes a new database; it is not an upgrade or reset tool for an existing database. It already includes the changes from `migrations/001–005`, so those migrations do not need to be reapplied to a fresh installation. The older migrations are retained for historical reference. Apply 006 and then 007 after the baseline, as shown above. The application creates system playlists for registered users.
+`schema.sql` contains the baseline structure of five tables, including constraints and indexes, with **no data**. It initializes a new database; it is not an upgrade or reset tool for an existing database. It already includes the changes from `migrations/001–005`, so those migrations do not need to be reapplied to a fresh installation. The older migrations are retained for historical reference. Apply 006, 007 and 008 after the baseline, as shown above. The application creates system playlists for registered users.
 
-For an **existing installation** already at migrations 001–005, back up the database and apply only missing migrations 006 and 007 in order. Do not run `schema.sql` against it. Migrations are not run automatically; do not reapply an already-applied migration. Existing accounts retain access, and their historical email addresses are not marked verified automatically. No database is modified as part of release packaging.
+For an **existing installation** already at migrations 001–005, back up the database and apply only missing migrations 006, 007 and 008 in order. From version 0.1 with 007 already installed, apply only 008. Skip 008 if telegram_connections is already installed. Do not run `schema.sql` against it. Migrations are not run automatically; do not reapply an already-applied migration. Existing accounts retain access, and their historical email addresses are not marked verified automatically. No database is modified as part of release packaging.
 
-6. Start the application:
+6. Configure Telegram on Windows. The current bot uses a Windows file lock. Leave BOT_TOKEN empty if running Flask without Telegram. For the integration, follow [database permissions and bot setup](SonaryBot/README.md). From the repository root in PowerShell, create the bot environment and copy the example only on first installation.
+
+    ~~~powershell
+    py -3.12 -m venv SonaryBot/.venv
+    ./SonaryBot/.venv/Scripts/python.exe -m pip install -r SonaryBot/requirements.txt
+    if (!(Test-Path SonaryBot/.env)) { Copy-Item SonaryBot/.env.example SonaryBot/.env }
+    ~~~
+
+   Set both DB_NAME values to the same PostgreSQL database (Users in the example). Use the same private BOT_TOKEN for @sonary_notice_bot in both environments. Only the operator of that bot can run this integration. Keep SECRET_KEY and SMTP credentials in the Flask environment only.
+
+7. Stop any previous polling instance and Flask server. Run ./Start-Sonary.ps1 from PowerShell to start both processes, or start the bot in its own terminal with ./SonaryBot/.venv/Scripts/python.exe SonaryBot/script.py and run Flask in the activated root environment. For Flask alone, use the same command below.
 
 ```sh
 python app.py
 ```
 
 Open http://127.0.0.1:5000. Create your own account; no predefined users or test password are provided. The Flask development server is not intended for public production deployments.
+
+### Connecting an account
+
+Open Settings → Security, pass the Security Gate and select Telegram → Set up. Open the private link and press Start within five minutes. Return to Sonary and enter the six-digit spoiler code on the site. Save recovery codes offline. Telegram login and Security Gate codes expire after ten minutes. Resend is available after 60 seconds. Keep a second enrolled method or recovery codes available during outages.
+
+See [frontend components](FRONTEND_ARCHITECTURE.md) and [release notes](CHANGELOG.md).
 
 ## FFmpeg
 
@@ -112,6 +129,7 @@ The repository does not contain user music files, accounts, or private data from
 ```text
 Sonary/
 ├── app.py / config.py / database.py / permissions.py
+├── SonaryBot/
 ├── auth/
 ├── diary/
 ├── main/
@@ -139,7 +157,7 @@ Useful Python and Node tests are retained, but they were not run as part of rele
 
 ## Project Status
 
-Sonary is an early public **0.x** development release under active development. Version 0.1 includes the security and registration changes documented in [CHANGELOG.md](CHANGELOG.md). Future development plans do not imply that the corresponding features are already available; a public hosted deployment requires separate preparation.
+Sonary is an early public **0.x** development release under active development. Version 0.1.55 includes the security and registration changes documented in [CHANGELOG.md](CHANGELOG.md). Future development plans do not imply that the corresponding features are already available; a public hosted deployment requires separate preparation.
 
 ## License
 

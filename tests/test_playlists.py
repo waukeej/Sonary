@@ -148,7 +148,7 @@ def test_filters_and_track_cascade(playlist_setup):
     app,client,db,name,folder=playlist_setup
     a=track(client,trackMood='calm');id=create(client,track_ids=[str(a)])
     assert 'QA playlist' in client.get('/playlists?mood=calm').get_data(as_text=True)
-                                                                                     
+    # Names also appear in add-to-playlist choices: inspect the real collection only.
     html=client.get('/playlists?mood=sad').get_data(as_text=True).split('id="playlistsGrid"')[1].split('</section>')[0]
     assert 'data-playlist-id' not in html
     html=client.get('/playlists?date_from='+(date.today()+timedelta(days=1)).isoformat()).get_data(as_text=True).split('id="playlistsGrid"')[1].split('</section>')[0]

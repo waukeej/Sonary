@@ -1,4 +1,4 @@
-{% from 'components/otp_input.html' import otp_input %}
+{% from 'components/otp_input.html' import challenge %}
 <div class="settings-panel security-panel" id="settings-security" hidden>
   <h2>Безопасность</h2>
   <h3>Двухфакторная аутентификация</h3>
@@ -17,10 +17,15 @@
 </div>
 <div id="securityFlowModal" aria-labelledby="securityFlowTitle" hidden>
     <div class="security-flow-content">
-      <span class="security-mark" aria-hidden="true">S</span>
+      <span class="security-mark" aria-hidden="true">M</span>
       <h2 id="securityFlowTitle"></h2>
       <p data-flow-description></p>
-      <form data-flow-form novalidate>
+      <form class="otp-challenge" data-flow-form novalidate>
+        <a data-flow-link class="settings-secondary" target="_blank" rel="noopener noreferrer" hidden>Открыть Telegram</a>
+        <div data-flow-preferences hidden>
+          <label><input type="checkbox" data-flow-alerts> Уведомления безопасности</label>
+          <label><input type="checkbox" data-flow-regular> Обычные уведомления</label>
+        </div>
         <div data-flow-password-area hidden>
           <label for="securityGatePassword">Текущий пароль</label>
           <input id="securityGatePassword" data-flow-password type="password" autocomplete="current-password" maxlength="128" aria-describedby="securityFlowError">
@@ -34,15 +39,7 @@
             <button type="button" class="settings-secondary" data-flow-copy-secret>Копировать</button>
           </div>
         </div>
-        <div data-flow-code-area hidden>
-          <label for="securityGateCode" data-flow-code-label>Код подтверждения</label>
-          {{ otp_input('securityGateCode', attrs='data-flow-code aria-describedby="securityFlowError"') }}
-        </div>
-        <div data-flow-recovery-area hidden><label for="securityRecoveryCode">Резервный код</label><input id="securityRecoveryCode" data-flow-recovery-code type="text" maxlength="128" autocomplete="off" aria-describedby="securityFlowError"></div>
-        <button type="button" class="settings-secondary" data-flow-send hidden>Отправить код</button>
-        <small id="securityFlowError" class="profile-field-error" role="alert" data-flow-error hidden></small>
-        <small data-flow-notice role="status"></small>
-        <button type="button" class="security-text-action" data-flow-recovery hidden>Использовать резервный код</button>
+        {% call challenge('securityGateCode', 'securityFlowError', 'flow', 'Отправить код', true, true) %}
         <div data-flow-codes-area hidden>
           <pre data-flow-codes data-no-i18n></pre>
           <button type="button" class="settings-secondary" data-flow-copy-codes>Копировать все коды</button>
@@ -51,6 +48,7 @@
           <button type="button" class="settings-secondary" data-security-close>Отмена</button>
           <button type="submit" class="settings-secondary" data-flow-submit>Продолжить</button>
         </div>
+        {% endcall %}
       </form>
     </div>
 </div>

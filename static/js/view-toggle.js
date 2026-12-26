@@ -1,21 +1,22 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const button = document.getElementById("viewToggleBtn");
-  const content = document.querySelector(".content");
-  const playlistsButton = document.getElementById("playlistsNavBtn");
-  const diaryButton = document.getElementById("diaryNavBtn");
+document.addEventListener('DOMContentLoaded', () => {
+  const button = document.getElementById('viewToggleBtn');
+  const content = document.querySelector('.content');
+  const tracks = document.getElementById('diaryTrackList');
+  const playlistsButton = document.getElementById('playlistsNavBtn');
+  const diaryButton = document.getElementById('diaryNavBtn');
   const minWidthForTwoCards = 900;
-  const storageKey = "sonary-content-view";
-  let selectedGridView = localStorage.getItem(storageKey) !== "list";
+  const storageKey = 'sonary-content-view';
+  let selectedGridView = localStorage.getItem(storageKey) !== 'list';
 
   const applyMode = (gridView, persist = false) => {
     if (!button || !content) return;
-    content.classList.toggle("grid-view", gridView);
-    button.title = gridView ? "Показать списком" : "Показать сеткой";
-    button.setAttribute("aria-label", button.title);
+    content.classList.toggle('grid-view', gridView);
+    button.title = gridView ? 'Показать списком' : 'Показать сеткой';
+    button.setAttribute('aria-label', button.title);
     window.setBootstrapButtonIcon?.(button, gridView, false);
     if (persist) {
       selectedGridView = gridView;
-      localStorage.setItem(storageKey, gridView ? "grid" : "list");
+      localStorage.setItem(storageKey, gridView ? 'grid' : 'list');
     }
   };
 
@@ -23,37 +24,44 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!button || !content) return;
     const canShowTwoCards = content.clientWidth >= minWidthForTwoCards;
     button.hidden = !canShowTwoCards;
+    button.disabled = !!tracks && tracks.querySelectorAll(':scope > .track-card:not([hidden])').length < 2;
 
     if (!canShowTwoCards) {
-      content.classList.remove("grid-view");
-      button.classList.remove("is-active");
+      content.classList.remove('grid-view');
+      button.classList.remove('is-active');
       window.setBootstrapButtonIcon?.(button, false, false);
       return;
     }
 
-    applyMode(selectedGridView);
+    applyMode(!button.disabled && selectedGridView);
   };
 
-  button?.addEventListener("click", () => {
-    applyMode(!selectedGridView, true);
-                                                                                     
-    button.classList.remove("is-active");
+  button?.addEventListener('click', () => {
+    if (!button.disabled) applyMode(!selectedGridView, true);
+    // Переключатель меняет только вид карточек — он не является выбранным действием.
+    button.classList.remove('is-active');
   });
 
   syncViewToggle();
   requestAnimationFrame(syncViewToggle);
-  window.addEventListener("pageshow", syncViewToggle);
-  if (content && "ResizeObserver" in window) {
+  if (tracks) {
+    new MutationObserver(records => {
+      if (records.some(({target}) => target === tracks || target.parentElement === tracks)) syncViewToggle();
+    }).observe(tracks, { childList: true, subtree:true, attributes:true, attributeFilter:['hidden'] });
+    document.addEventListener('sonary:list-updated', syncViewToggle);
+  }
+  window.addEventListener('pageshow', syncViewToggle);
+  if (content && 'ResizeObserver' in window) {
     new ResizeObserver(syncViewToggle).observe(content);
   } else {
-    window.addEventListener("resize", syncViewToggle);
+    window.addEventListener('resize', syncViewToggle);
   }
 
-  playlistsButton?.addEventListener("click", () => {
-    window.SonaryNavigation.go("/playlists");
+  playlistsButton?.addEventListener('click', () => {
+    window.SonaryNavigation.go('/playlists');
   });
 
-  diaryButton?.addEventListener("click", () => {
-    window.SonaryNavigation.go("/diary");
+  diaryButton?.addEventListener('click', () => {
+    window.SonaryNavigation.go('/diary');
   });
 });

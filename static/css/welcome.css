@@ -264,7 +264,7 @@ body {
   }
 }
 
-                                                       
+/* Кольцо загрузки из частиц вокруг названия Sonary. */
 .welcome-intro > span {
   position: relative;
   z-index: 2;
@@ -404,7 +404,7 @@ body {
   }
 }
 
-                                                               
+/* Заставка завершается только после готовности VANTA.WAVES. */
 .welcome-intro {
   opacity: 1;
   visibility: visible;
@@ -593,7 +593,7 @@ body {
   }
 }
 
-                                                       
+/* Единая интерактивная карточка стартовой страницы. */
 .welcome-card {
   width: min(620px, 100%);
   min-height: 424px;
@@ -608,8 +608,11 @@ body {
 
 .welcome-card.is-flow {
   width: min(492px, 100%);
-  min-height: 390px;
-  padding: 46px 42px 38px;
+  min-height: min(390px, calc(100dvh - 126px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 32px 42px;
 }
 
 .welcome-card.is-article {
@@ -836,8 +839,8 @@ body {
   }
 }
 
-                                                                               
-                                             
+/* Финальный шаг регистрации: та же структура документа согласия, что в макете,
+   но в палитре стартовой страницы Sonary. */
 .welcome-card.is-agreement {
   width: min(1200px, calc(100vw - 36px));
   min-height: 0;
@@ -1236,4 +1239,15 @@ body.is-agreement-flow .welcome-page > .vanta-canvas {
   .agreement-footer button {
     width: 100%;
   }
+}
+
+.welcome-form.otp-challenge {
+  gap: 10px;
+}
+.welcome-form.otp-challenge > :is(h2, p, button[type="submit"]) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.welcome-form.otp-challenge h2 {
+  font-size: clamp(22px, 5vw, 32px);
 }

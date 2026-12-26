@@ -4,3 +4,42 @@
   <div class="sonary-otp-slots" aria-hidden="true" data-no-i18n><span></span><span></span><span></span><span></span><span></span><span></span></div>
 </div>
 {%- endmacro %}
+
+{% macro challenge(id, error, method, resend='', alternatives=false, security=false) -%}
+  <div class="otp-fields" {% if security %}data-flow-code-area hidden{% elif alternatives %}data-login-otp{% endif %}>
+    <label for="{{ id }}" {% if security %}data-flow-code-label{% endif %}>Код подтверждения</label>
+    {{ otp_input(id, attrs=('data-flow-code ' if security else '') ~ 'aria-describedby="' ~ error ~ '"') }}
+  </div>
+  {% if alternatives %}
+    <div data-{{ method }}-recovery-area hidden>
+      <label for="{{ id }}Recovery">Резервный код</label>
+      <input id="{{ id }}Recovery" {% if security %}data-flow-recovery-code{% else %}name="recovery_code"{% endif %}
+             type="text" autocomplete="off" maxlength="128" aria-describedby="{{ error }}">
+    </div>
+  {% endif %}
+  {% if resend %}
+    <button type="button" class="{{ 'settings-secondary' if security else 'auth-resend' }}"
+            data-{{ method }}-{{ 'send' if security else 'resend' }} {% if alternatives %}hidden{% endif %}>{{ resend }}</button>
+  {% endif %}
+  <small id="{{ error }}" role="alert" {% if security %}class="profile-field-error" data-flow-error{% else %}data-auth-error{% endif %} hidden></small>
+  <small {% if security %}data-flow-notice{% else %}data-auth-status{% endif %} role="status"></small>
+  {{ caller() }}
+  {% if alternatives %}
+    <div data-{{ method }}-alternatives hidden></div>
+    <button type="button" class="{{ 'security-text-action' if security else 'auth-recovery' }}"
+            data-{{ method }}-recovery {% if security %}hidden{% endif %}>Использовать резервный код</button>
+  {% endif %}
+{%- endmacro %}
+
+{% macro auth_challenge(view, method, title, eyebrow, recipient, id, error, submit, resend, alternatives=false) -%}
+<form method="post" class="welcome-view welcome-form otp-challenge" data-view="{{ view }}" hidden novalidate>
+  <button class="welcome-back" type="button" {{ 'data-back' if alternatives else 'data-correct-email' }}>← Назад</button>
+  <p class="welcome-eyebrow">{{ eyebrow }}</p>
+  <h2>{{ title }}</h2>
+  <p {{ 'data-login-factor-message' if alternatives else 'data-registration-description' }}></p>
+  <p data-{{ method }}-email data-no-i18n>{{ recipient }}</p>
+  {% call challenge(id, error, method, resend=resend, alternatives=alternatives) %}
+    <button type="submit">{{ submit }}</button>
+  {% endcall %}
+</form>
+{%- endmacro %}

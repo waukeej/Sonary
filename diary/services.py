@@ -20,25 +20,23 @@ def validate(data, files, old=None):
     if set(data) - allowed or set(files) - {'trackFile', 'cover'}:
         return {}, {}, {'form': 'Запрос содержит недопустимые поля.'}
     fields, errors, prepared = {}, {}, {}
-    for name, column, limit in [('title', 'title', 255), ('artist', 'artist', 255),
+    for name, column, limit in [('title', 'title', media.TAG_LIMITS['title']), ('artist', 'artist', media.TAG_LIMITS['artist']),
                                 ('shortDescription', 'short_description', 10000), ('fullDescription', 'full_description', 80000)]:
         if name not in data:
             if not old:
                 fields[column] = ''
             continue
         value = data.get(name)
-        if not isinstance(value, str) or '\x00' in value or len(value) > limit:
+        if not isinstance(value, str) or '\x00' in value or (len(value) > limit and not (old and column in media.TAG_LIMITS and value == old[column])):
             errors[name] = 'Проверьте длину и содержимое поля.'
             continue
         value = value.strip()
         words = len(value.split())
-        if name == 'shortDescription' and not 10 <= words <= 150:
-            errors[name] = 'Краткое описание: от 10 до 150 слов.'
+        if name == 'shortDescription' and words > 150:
+            errors[name] = 'Краткое описание: до 150 слов.'
         if name == 'fullDescription' and words > 1000:
             errors[name] = 'Развёрнутое описание: до 1000 слов.'
         fields[column] = value
-    if not old and not fields.get('short_description'):
-        errors['shortDescription'] = 'Краткое описание: от 10 до 150 слов.'
     for name, column in [('trackDate', 'entry_date'), ('trackTime', 'entry_time')]:
         if name not in data and old:
             continue

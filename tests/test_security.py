@@ -26,6 +26,8 @@ def setup(monkeypatch):
     migration = (Path(__file__).parents[1] / 'migrations/006_security.sql').read_text()
     migration = migration.replace('BEGIN;', '').replace('COMMIT;', '').replace('CREATE TABLE ', 'CREATE TEMP TABLE ')
     db.execute(migration)
+    telegram = (Path(__file__).parents[1] / 'migrations/008_telegram.sql').read_text(encoding='utf-8')
+    db.execute(telegram.replace('BEGIN;', '').replace('COMMIT;', '').replace('CREATE TABLE ', 'CREATE TEMP TABLE '))
     user = db.execute('''INSERT INTO users(username,email,password_hash)
         VALUES ('secureuser','secure@example.test',%s) RETURNING user_id''',
         (generate_password_hash(PASSWORD),)).fetchone()['user_id']
@@ -65,6 +67,16 @@ def email_ready(db):
     db.execute("UPDATE user_security SET last_sent_at=now()-interval '61 seconds'")
 
 
+def open_security_overview(client, recovery_code=None):
+    gate = '/settings/security/gate'
+    result = post(client, gate, step='password', action='overview', method='', password=PASSWORD)
+    if recovery_code:
+        assert not result.json['verified']
+        result = post(client, gate, step='factor', recovery='1', code=recovery_code)
+    assert result.json['verified']
+    return client.get('/settings/security').json
+
+
 def test_email_pending_recovery_and_reminder(setup):
     app, client, db, user, sent = setup
     assert client.get('/settings/security').status_code == 401
@@ -73,7 +85,7 @@ def test_email_pending_recovery_and_reminder(setup):
     assert post(client, '/settings/security/reminder').json == {'show': False}
     assert client.post('/settings/security/setup', data={'method': 'email', 'password': PASSWORD}).status_code == 400
     assert post(client, '/settings/security/setup', method='email', password=PASSWORD).status_code == 200
-    assert client.get('/settings/security').json['enabled'] is False
+    assert open_security_overview(client)['enabled'] is False
     response = post(client, '/settings/security/confirm', code=sent[-1][1])
     codes = response.json['recovery_codes']
     assert len(codes) == 10
@@ -118,7 +130,7 @@ def test_totp_setup_replay_and_management(setup, monkeypatch):
     assert result.json['qr'].startswith('data:image/png;base64,')
     with client.session_transaction() as state:
         assert secret not in str(dict(state))
-    assert client.get('/settings/security').json['enabled'] is False
+    assert open_security_overview(client)['enabled'] is False
     instant = int(time.time())
     monkeypatch.setattr(security.time, 'time', lambda: instant)
     code = pyotp.TOTP(secret).at(instant)
@@ -132,12 +144,12 @@ def test_totp_setup_replay_and_management(setup, monkeypatch):
     code = pyotp.TOTP(secret).at(instant)
     assert post(client, '/auth/second-factor', code=code).status_code == 200
     assert post(client, '/settings/security/manage', action='disable', password=PASSWORD).status_code != 200
-    assert client.get('/settings/security').json['enabled'] is True
+    assert open_security_overview(client, codes[1])['enabled'] is True
     result = post(client, '/settings/security/manage', action='recovery', password=PASSWORD,
                   confirmation_method='recovery', confirmation_code=codes[0])
     new_codes = result.json['recovery_codes']
     assert len(new_codes) == 10 and not set(new_codes) & set(codes)
-    assert 'secret' not in client.get('/settings/security').json
+    assert 'secret' not in open_security_overview(client, new_codes[1])
     result = post(client, '/settings/security/manage', action='disable', password=PASSWORD,
                   confirmation_method='recovery', confirmation_code=new_codes[0])
     assert result.json['state']['enabled'] is False

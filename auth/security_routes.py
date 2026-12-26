@@ -1,5 +1,5 @@
 from flask import Blueprint, g, jsonify, request, session
-from auth import security
+from auth import security, telegram_settings
 from database import get_db
 from permissions import login_required
 
@@ -15,6 +15,24 @@ def response(result):
 @login_required
 def state():
     return response(security.settings_state(g.user))
+
+
+@bp.post('/telegram/link')
+@login_required
+def telegram_link():
+    return response(telegram_settings.telegram_action(g.user, request.form, 'link'))
+
+
+@bp.post('/telegram/preferences')
+@login_required
+def telegram_preferences():
+    return response(telegram_settings.telegram_action(g.user, request.form, 'preferences'))
+
+
+@bp.post('/telegram/unlink')
+@login_required
+def telegram_unlink():
+    return response(telegram_settings.telegram_action(g.user, request.form, 'unlink'))
 
 
 @bp.post('/setup')

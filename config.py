@@ -8,6 +8,7 @@ def load_config():
     load_dotenv(Path(__file__).with_name('.env'))
     return {
         'SECRET_KEY': os.getenv('SECRET_KEY'),
+        'BOT_TOKEN': os.getenv('BOT_TOKEN', ''),
         'MAIL_HOST': os.getenv('MAIL_HOST', ''),
         'MAIL_PORT': os.getenv('MAIL_PORT', '587'),
         'MAIL_TIMEOUT': os.getenv('MAIL_TIMEOUT', '10'),

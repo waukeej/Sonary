@@ -81,7 +81,9 @@ html[data-theme="light"]
 
 html[data-theme="light"]
   :is(
-    button,
+    button:where(
+      :not(.auth-recovery, [data-password-toggle], .security-text-action)
+    ),
     .filter-field select,
     .badge,
     .settings-panel input,

@@ -6,3 +6,6 @@ Do not publish vulnerability details, working exploits, cookies, passwords, priv
 
 Do not use real user data when reproducing an issue. Do not publish `.env`, database dumps, or the contents of `instance/`.
 
+## Telegram
+
+Protect both local environment files. Never publish bot credentials, OTPs, link URLs or recovery codes. A spoiler only conceals the code visually. Use a dedicated database role for the bot as described in SonaryBot/README.md. Revoke exposed bot credentials via BotFather, replace both local tokens and restart both services. Keep a second factor or unused recovery code available before disconnecting Telegram.

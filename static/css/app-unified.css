@@ -1,8 +1,8 @@
-  
-                                           
-                                                                            
-                                                               
-   
+/*
+ * Общий визуальный слой приложения Sonary.
+ * Сохраняет существующую HTML/Jinja-композицию, ids и JS hooks, но приводит
+ * рабочий интерфейс к геометрии и иерархии стартовой страницы.
+ */
 
 :root {
   font-family:
@@ -12,6 +12,11 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
+  --field-size: 44px;
+  --field-gap: 8px;
+  --field-padding: 12px;
+  --field-font: 14px;
+  --dialog-shadow: 0 24px 70px rgb(0 0 0 / 48%);
   --sonary-window-surface: rgb(36 24 18 / 88%);
 }
 
@@ -23,7 +28,7 @@ textarea {
   font-family: inherit;
 }
 
-                                                                              
+/* Release 0 polish: keep modal transitions and audio progress independent. */
 .header .logo-container > a {
   color: inherit;
   font: inherit;
@@ -63,7 +68,7 @@ html:not([data-theme="light"]) .settings-nav .settings-tab:disabled {
   visibility: hidden;
 }
 
-                                                                                
+/* Decorative motion only: no blanket reset on modal roots or range controls. */
 :is(
   button,
   a,
@@ -132,8 +137,16 @@ html:not([data-theme="light"]) .settings-nav .settings-tab:disabled {
 }
 
 @media (max-width: 760px) {
+  /* Keep the iframe viewport above both fixed bars, including its dialogs. */
+  .persistent-shell #sonaryPage {
+    margin-bottom: calc(
+      var(--mobile-player-height) + var(--mobile-nav-height) +
+        var(--mobile-safe-bottom)
+    );
+  }
   html.sonary-frame:root {
-    --mobile-player-height: 126px !important;
+    --mobile-nav-height: 0px;
+    --mobile-safe-bottom: 0px;
   }
   html.sonary-frame .ui-bottom-nav {
     display: none !important;
@@ -206,7 +219,7 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
-                                
+/* Общая оболочка приложения. */
 .header {
   height: 64px;
   padding: 0 var(--space-4);
@@ -299,7 +312,7 @@ html.sidebar-expanded .sidebar.collapsed {
   background: var(--theme-background);
 }
 
-                                          
+/* Внутренняя control surface фильтров. */
 .filter-area,
 .playlists-page .filter-area {
   position: sticky;
@@ -363,7 +376,7 @@ html.sidebar-expanded .sidebar.collapsed {
   color: var(--theme-text);
 }
 
-                                                  
+/* Унифицированные content surfaces и карточки. */
 .track-card,
 .playlist-card,
 .profile-track,
@@ -479,7 +492,7 @@ html.sidebar-expanded .sidebar.collapsed {
   background: var(--theme-inactive);
 }
 
-                                                         
+/* Единая hero-система для трека, плейлиста и профиля. */
 .track-detail-page,
 .playlist-detail-page,
 .profile-page {
@@ -597,7 +610,7 @@ html.sidebar-expanded .sidebar.collapsed {
   object-fit: cover;
 }
 
-                                                                             
+/* Общая модалка кадрирования: располагается выше открытого окна создания. */
 .media-crop-modal {
   z-index: 220;
   padding: 20px;
@@ -678,6 +691,9 @@ body.playlist-picker-open {
   padding: 0 18px;
 }
 .media-crop-actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--theme-surface);
   display: flex;
   justify-content: flex-end;
   gap: 10px;
@@ -706,13 +722,16 @@ body.playlist-picker-open {
     max-height: calc(100dvh - 24px);
   }
   .media-crop-content {
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     padding: 18px;
   }
   .media-crop-controls {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
-  .media-crop-controls button,
+  .media-crop-controls button {
+    padding-inline: 8px;
+  }
   .media-crop-actions button {
     width: 100%;
   }
@@ -723,13 +742,13 @@ body.playlist-picker-open {
 }
 @media (max-height: 640px) {
   .media-crop-modal[data-crop-mode] .media-crop-stage {
-    width: min(100%, max(240px, calc(100dvh - 230px)));
+    width: min(100%, max(240px, calc(100dvh - 310px)));
   }
 }
 .playlists-grid > .playlist-card[data-system-key="liked"] {
   grid-column: 1 / -1;
 }
-                                                                                   
+/* Crop the decorative margins in the viewport; keep the supplied assets intact. */
 :is(.playlist-card, .playlist-detail-page)[data-system-key^="mood:"] {
   --system-cover-offset: 3.5%;
 }
@@ -919,8 +938,11 @@ body:has(.playlist-detail-page) .main-container,
   .diary-action-row {
     gap: 10px;
   }
-  .diary-action-card {
-    grid-template-columns: 1fr;
+  .diary-action-row .diary-action-card {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    overflow-wrap: anywhere;
     gap: 8px;
     min-height: 135px;
     padding: 12px;
@@ -1216,7 +1238,7 @@ body:has(.playlist-detail-page) .main-container,
   background: var(--theme-surface-muted);
 }
 
-                                                                              
+/* Player — спокойная постоянная поверхность без технических тяжёлых рамок. */
 .player-bar {
   min-height: 84px;
   padding: var(--space-2) var(--space-4) var(--space-1);
@@ -1252,14 +1274,14 @@ body:has(.playlist-detail-page) .main-container,
   color: var(--theme-background);
 }
 
-                                                                                          
+/* Модальные окна остаются теми же компонентами, но получают единую мягкую поверхность. */
 .settings-window,
 .creation-window,
 .playlist-track-picker-window {
   border: 1px solid #8b542d;
   border-radius: 20px;
   background: rgb(36 24 18 / 88%);
-  box-shadow: 0 24px 70px rgb(0 0 0 / 48%);
+  box-shadow: var(--dialog-shadow);
   backdrop-filter: blur(8px);
 }
 .settings-close,
@@ -1305,8 +1327,8 @@ body:has(.playlist-detail-page) .main-container,
   background: #1e1b18;
 }
 
-                                                                             
-                                        
+/* Настройки аккаунта используют существующие control-стили, только группируя
+   поле и его действие в одну строку. */
 .settings-account-field {
   display: grid;
   gap: var(--space-1);
@@ -1404,9 +1426,9 @@ body:has(.playlist-detail-page) .main-container,
   padding: 32px;
 }
 
-                                                                              
-                                                                             
-                                                   
+/* Поверхности всех окон повторяют полупрозрачную карточку стартовой страницы.
+   В отдельных старых компонентах фон задавался более специфичными правилами,
+   поэтому здесь намеренно закреплён единый фон. */
 .settings-window,
 .creation-window,
 .playlist-track-picker-window,
@@ -1508,4 +1530,80 @@ body:has(.playlist-detail-page) .main-container,
     width: 100% !important;
     min-width: 0 !important;
   }
+}
+
+.track-detail-page {
+  overflow-y: auto;
+}
+
+.track-detail-info,
+.track-long-text {
+  overflow-wrap: anywhere;
+}
+
+#viewToggleBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+:is(.creation-body, .profile-edit-form, .settings-panel, .auth-form)
+  :is(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="file"],
+      [type="hidden"]
+    ),
+    textarea,
+    select
+  ) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: var(--field-size);
+  padding-inline: var(--field-padding);
+  font-size: var(--field-font);
+  border-radius: var(--radius-control);
+}
+:is(
+    .creation-footer,
+    .settings-footer,
+    .profile-edit-actions,
+    .security-actions,
+    .playlist-track-picker-footer
+  )
+  button {
+  min-height: var(--field-size);
+  border-radius: var(--radius-control);
+  font-size: var(--field-font);
+  padding-inline: var(--field-padding);
+}
+:is(.settings-modal, .creation-modal, .playlist-track-picker)
+  :is(input, textarea, select, button):focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 1px;
+}
+:is(.settings-modal, .creation-modal, .playlist-track-picker)
+  :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--theme-accent);
+}
+:is(.creation-body, .profile-edit-form, .settings-panel) label {
+  min-width: 0;
+  gap: var(--field-gap);
+}
+:is(.creation-body, .profile-edit-form, .settings-panel)
+  :is(.field-hint, .profile-field-error, .auth-error) {
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+:is(.settings-modal, .creation-modal, .playlist-track-picker) button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+:is(.creation-body, .profile-edit-form, .settings-panel) [aria-invalid="true"] {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 1px;
 }

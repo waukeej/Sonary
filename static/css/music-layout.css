@@ -1,0 +1,372 @@
+.track-card[data-track-id] {
+  --info-height: 92px;
+  --control-height: 44px;
+  --description-lines: 4;
+  container: music-card / inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 14px;
+  flex: none;
+  align-self: start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+:is(.grid-view, .calendar-records-body) .track-card[data-track-id] {
+  --info-height: 120px;
+  --description-lines: 5;
+  padding-block: 12px;
+}
+
+.track-card .track-card-top {
+  display: grid;
+  grid-template-areas: "cover info description meta";
+  grid-template-columns: 65px minmax(0, 2fr) minmax(0, 3fr) 248px;
+  grid-template-rows: var(--info-height);
+  min-width: 0;
+  gap: 12px;
+  align-items: center;
+}
+
+.track-card .track-cover {
+  grid-area: cover;
+  width: 65px;
+  height: 65px;
+  object-fit: cover;
+}
+
+.track-card .track-info {
+  grid-area: info;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 22px 18px;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.track-card :is(.track-title, .track-artist) {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  line-height: 1.3;
+}
+
+.track-card .track-description {
+  grid-area: description;
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  height: calc(var(--description-lines) * 18px + 18px);
+  padding: 8px 10px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--theme-accent) transparent;
+  touch-action: pan-y pinch-zoom;
+  cursor: text;
+}
+
+.track-card .track-meta-badges {
+  grid-area: meta;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, 42px);
+  gap: 8px;
+}
+
+.track-card .track-meta-badges .badge {
+  min-width: 0;
+  width: 100%;
+  padding: 0 3px;
+  justify-content: center;
+  height: 100%;
+  overflow: hidden;
+}
+
+.track-card .track-card-bottom {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: var(--control-height);
+  gap: 8px;
+  align-items: center;
+}
+
+.track-card .card-controls {
+  flex-wrap: nowrap;
+  justify-self: end;
+}
+
+@container music-card (max-width: 740px) {
+  .track-card .track-card-top {
+    grid-template-columns: 54px minmax(0, 1fr) 218px;
+    grid-template-areas:
+      "cover info meta"
+      "description description meta";
+    grid-template-rows: 54px 54px;
+    gap: 12px;
+  }
+
+  .track-card .track-cover {
+    width: 54px;
+    height: 54px;
+  }
+
+  .track-card .track-description {
+    --description-lines: 2;
+  }
+}
+
+@container music-card (max-width: 465px) {
+  .track-card .track-card-top {
+    grid-template-columns: 54px minmax(0, 1fr);
+    grid-template-areas:
+      "cover info"
+      "description description"
+      "meta meta";
+    grid-template-rows: 54px 54px 72px;
+    gap: 8px;
+  }
+
+  .track-card .track-meta-badges {
+    grid-template-rows: repeat(2, 32px);
+  }
+}
+
+@container music-card (max-width: 390px) {
+  .track-card .track-card-bottom {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: 18px var(--control-height);
+  }
+
+  .track-card .card-controls {
+    grid-column: 1 / -1;
+  }
+}
+
+.calendar-records-window,
+.calendar-records-body,
+.calendar-records-window .creation-header > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.calendar-records-window .calendar-records-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.player-bar .player-track-info {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  min-width: 0;
+  height: 40px;
+}
+
+.player-bar .player-cover {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+}
+
+.player-bar .player-text {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 21px 18px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+
+.player-buttons,
+.player-actions {
+  flex-wrap: nowrap;
+  width: max-content;
+}
+
+.player-actions {
+  justify-self: end;
+}
+
+@media (min-width: 761px) {
+  .player-bar {
+    padding-inline: var(--space-4, 20px);
+  }
+
+  .player-bar .player-controls-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    height: var(--button-size);
+    flex: none;
+  }
+
+  .player-buttons {
+    justify-self: center;
+  }
+}
+
+@media (max-width: 760px) {
+  .player-bar {
+    grid-template-columns: 116px minmax(0, 1fr) 156px;
+    column-gap: 6px;
+  }
+
+  .player-bar .player-track-info {
+    grid-column: 1 / 3;
+  }
+
+  .player-bar .player-actions {
+    grid-column: 3;
+  }
+
+  .player-bar :is(.player-buttons, .player-actions) {
+    --button-size: 36px;
+  }
+
+  .player-bar .player-progress-row {
+    grid-column: 2 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 340px) {
+  .player-bar {
+    grid-template-columns: 100px minmax(0, 1fr) 134px;
+  }
+
+  .player-bar :is(.player-buttons, .player-actions) {
+    --button-size: 32px;
+    gap: 2px;
+  }
+
+  .player-bar :is(.player-buttons, .player-actions) button {
+    width: 32px !important;
+    min-width: 32px !important;
+  }
+}
+
+.profile-track-list,
+.playlist-track-list,
+.playlist-track-picker-list,
+.playlists-grid,
+.profile-track > section,
+.profile-playlist > section,
+.playlist-card-info,
+.playlist-hero-info {
+  min-width: 0;
+}
+
+.profile-track:not(.profile-empty-card) {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 70px;
+  flex-shrink: 0;
+  align-items: center;
+  grid-template-rows: 48px;
+  padding-block: 10px;
+}
+
+.profile-track:not(.profile-empty-card) > section {
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 22px 20px;
+}
+
+.profile-track > section :is(h3, p) {
+  margin: 0;
+  line-height: 1.3;
+}
+
+.profile-track-cover,
+.profile-track-cover img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+}
+
+.playlist-card[data-playlist-id],
+.profile-playlist[data-playlist-id] {
+  min-width: 0;
+  grid-template-rows: 86px;
+}
+
+.playlist-card-info,
+.profile-playlist[data-playlist-id] > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 24px 36px 20px;
+  gap: 2px;
+}
+
+:is(.playlist-card-info, .profile-playlist[data-playlist-id] > section)
+  :is(h2, h3, p) {
+  margin: 0;
+}
+
+:is(.playlist-card-info, .profile-playlist[data-playlist-id] > section) p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 18px;
+}
+
+.player-text > :is(.title, .artist),
+.profile-track > section > :is(h3, p),
+.profile-playlist > section > h3,
+.playlist-card-info > h2,
+.add-playlist-name,
+#playlistTitle,
+.playlist-hero .track-detail-artist {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.is-scrolling > span.music-text-run {
+  display: block;
+  width: max-content;
+  max-width: none;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.track-like-action.is-liked {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent);
+  color: var(--theme-background);
+}
+.card-controls .track-like-action,
+.card-controls .track-queue-action,
+.player-actions .track-like-action {
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+}
+.playlist-track-actions .track-like-action {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}

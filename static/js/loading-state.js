@@ -1,19 +1,17 @@
 (() => {
   if (window.SonaryLoading) return;
 
-  const content = document.querySelector(".content");
-  const contentWrapper = content?.closest(".content-wrapper");
+  const content = document.querySelector('.content');
+  const contentWrapper = content?.closest('.content-wrapper');
   if (!content || !contentWrapper) return;
 
-  const loadingTargets = [...content.querySelectorAll("[data-loading-target]")];
+  const loadingTargets = [...content.querySelectorAll('[data-loading-target]')];
   const hasExplicitTargets = loadingTargets.length > 0;
-  const itemLoadingMode = document.body.hasAttribute("data-loading-items");
-  const heroTargets = [...content.querySelectorAll("[data-loading-hero]")];
-  heroTargets.forEach((hero) => hero.classList.add("sonary-hero-loading"));
+  const itemLoadingMode = document.body.hasAttribute('data-loading-items');
+  const heroTargets = [...content.querySelectorAll('[data-loading-hero]')];
+  heroTargets.forEach((hero) => hero.classList.add('sonary-hero-loading'));
 
-  document.head.insertAdjacentHTML(
-    "beforeend",
-    `<style>
+  document.head.insertAdjacentHTML('beforeend', `<style>
     .sonary-loading-host{position:relative}
     .sonary-loading-layer{position:absolute;z-index:40;overflow:hidden;padding:16px;background:var(--theme-background);color:var(--theme-text);opacity:1;transition:opacity .28s ease}
     .sonary-loading-layer.is-targeted{padding:0;border-radius:inherit}
@@ -56,89 +54,59 @@
     @keyframes sonary-shimmer{to{background-position:-220% 0}}
     @media(max-width:900px){.sonary-skeleton-grid{grid-template-columns:1fr}.sonary-skeleton-card-main{grid-template-columns:52px minmax(90px,.55fr) minmax(120px,1fr) minmax(180px,.72fr)}}
     @media(max-width:620px){.sonary-skeleton-row{grid-template-columns:44px minmax(0,1fr)}.sonary-skeleton-row>.sonary-skeleton-line,.sonary-skeleton-row>.sonary-skeleton-actions{grid-column:2}.sonary-skeleton-actions{justify-content:flex-start;flex-wrap:wrap}.sonary-skeleton-card{padding:10px}.sonary-skeleton-card-main{grid-template-columns:48px 84px minmax(0,1fr) 84px;gap:8px}.sonary-skeleton-card-badges{grid-template-columns:1fr;gap:6px}.sonary-skeleton-badge{height:30px}.sonary-skeleton-card-footer{grid-template-columns:28px minmax(50px,1fr) 28px auto;gap:6px}.sonary-skeleton-card-footer .sonary-skeleton-button{width:30px;height:30px}}
-  </style>`,
-  );
+  </style>`);
 
-  document.head.insertAdjacentHTML(
-    "beforeend",
-    `<style>
+  document.head.insertAdjacentHTML('beforeend', `<style>
     @media (max-width: 620px) {
       .sonary-skeleton-card-footer .sonary-skeleton-actions { display: none; }
       .sonary-skeleton-card-footer { grid-template-columns: 28px minmax(50px, 1fr) 28px; }
     }
-  </style>`,
-  );
+  </style>`);
 
-  const line = (size = "") =>
-    `<span class="sonary-skeleton-line ${size}"></span>`;
-  const spinnerMedia = () =>
-    '<div class="sonary-skeleton-media"><span class="sonary-loading-spinner" aria-hidden="true"></span></div>';
-  const actions = (count = 4) =>
-    `<div class="sonary-skeleton-actions">${Array.from({ length: count }, () => '<span class="sonary-skeleton-button"></span>').join("")}</div>`;
-  const copy = () =>
-    `<div class="sonary-skeleton-copy">${line()}${line("medium")}</div>`;
+  const line = (size = '') => `<span class="sonary-skeleton-line ${size}"></span>`;
+  const spinnerMedia = () => '<div class="sonary-skeleton-media"><span class="sonary-loading-spinner" aria-hidden="true"></span></div>';
+  const actions = (count = 4) => `<div class="sonary-skeleton-actions">${Array.from({ length: count }, () => '<span class="sonary-skeleton-button"></span>').join('')}</div>`;
+  const copy = () => `<div class="sonary-skeleton-copy">${line()}${line('medium')}</div>`;
 
-  const trackRows = (count = 5) =>
-    Array.from(
-      { length: count },
-      () => `
-    <div class="sonary-skeleton-row">${spinnerMedia()}${copy()}${line("tiny")}${actions(4)}</div>`,
-    ).join("");
+  const trackRows = (count = 5) => Array.from({ length: count }, () => `
+    <div class="sonary-skeleton-row">${spinnerMedia()}${copy()}${line('tiny')}${actions(4)}</div>`).join('');
 
-  const playlistCards = (count = 4) =>
-    Array.from(
-      { length: count },
-      () => `
-    <div class="sonary-skeleton-playlist">${spinnerMedia()}<div class="sonary-skeleton-copy">${line("medium")}${line()}${line("short")}</div>${actions(1)}</div>`,
-    ).join("");
+  const playlistCards = (count = 4) => Array.from({ length: count }, () => `
+    <div class="sonary-skeleton-playlist">${spinnerMedia()}<div class="sonary-skeleton-copy">${line('medium')}${line()}${line('short')}</div>${actions(1)}</div>`).join('');
 
-  const diaryCards = (count = 6) =>
-    Array.from(
-      { length: count },
-      () => `
+  const diaryCards = (count = 6) => Array.from({ length: count }, () => `
     <div class="sonary-skeleton-card">
-      <div class="sonary-skeleton-card-main">${spinnerMedia()}${copy()}<div class="sonary-skeleton-copy">${line()}${line("medium")}</div><div class="sonary-skeleton-card-badges">${Array.from({ length: 4 }, () => '<span class="sonary-skeleton-badge"></span>').join("")}</div></div>
+      <div class="sonary-skeleton-card-main">${spinnerMedia()}${copy()}<div class="sonary-skeleton-copy">${line()}${line('medium')}</div><div class="sonary-skeleton-card-badges">${Array.from({ length: 4 }, () => '<span class="sonary-skeleton-badge"></span>').join('')}</div></div>
       <div class="sonary-skeleton-card-footer"><span class="sonary-skeleton-time"></span><span class="sonary-skeleton-progress"></span><span class="sonary-skeleton-time"></span>${actions(3)}</div>
-    </div>`,
-    ).join("");
+    </div>`).join('');
 
-  const longText = () =>
-    `<div class="sonary-skeleton-text">${line("short")}${Array.from({ length: 14 }, () => line()).join("")}</div>`;
+  const longText = () => `<div class="sonary-skeleton-text">${line('short')}${Array.from({ length: 14 }, () => line()).join('')}</div>`;
 
   const getVariant = (target) => {
-    if (target.classList.contains("track-long-text")) return "text";
-    if (target.classList.contains("playlist-track-list")) return "tracks";
-    if (
-      target.querySelector("#profileTracks") &&
-      target.querySelector("#profilePlaylists")
-    )
-      return "profile-combined";
-    if (target.querySelector("#profileTracks")) return "profile-tracks";
-    if (target.querySelector("#profilePlaylists")) return "profile-playlists";
-    if (content.classList.contains("playlists-page")) return "playlists";
-    return "diary";
+    if (target.classList.contains('track-long-text')) return 'text';
+    if (target.classList.contains('playlist-track-list')) return 'tracks';
+    if (target.querySelector('#profileTracks') && target.querySelector('#profilePlaylists')) return 'profile-combined';
+    if (target.querySelector('#profileTracks')) return 'profile-tracks';
+    if (target.querySelector('#profilePlaylists')) return 'profile-playlists';
+    if (content.classList.contains('playlists-page')) return 'playlists';
+    return 'diary';
   };
 
   const skeletonFor = (variant) => {
-    if (variant === "text") return longText();
-    if (variant === "tracks")
-      return `<div class="sonary-skeleton-view sonary-skeleton-list">${trackRows()}</div>`;
-    if (variant === "profile-combined")
-      return `<div class="sonary-skeleton-view"><div class="sonary-skeleton-line sonary-skeleton-section-title"></div><div class="sonary-skeleton-list">${trackRows()}</div><div class="sonary-skeleton-line sonary-skeleton-section-title" style="margin-top:30px"></div><div class="sonary-skeleton-grid">${playlistCards()}</div></div>`;
-    if (variant === "profile-tracks")
-      return `<div class="sonary-skeleton-view"><div class="sonary-skeleton-line sonary-skeleton-section-title"></div><div class="sonary-skeleton-list">${trackRows()}</div></div>`;
-    if (variant === "profile-playlists")
-      return `<div class="sonary-skeleton-view"><div class="sonary-skeleton-line sonary-skeleton-section-title"></div><div class="sonary-skeleton-grid">${playlistCards()}</div></div>`;
-    if (variant === "playlists")
-      return `<div class="sonary-skeleton-view sonary-skeleton-grid">${playlistCards(6)}</div>`;
+    if (variant === 'text') return longText();
+    if (variant === 'tracks') return `<div class="sonary-skeleton-view sonary-skeleton-list">${trackRows()}</div>`;
+    if (variant === 'profile-combined') return `<div class="sonary-skeleton-view"><div class="sonary-skeleton-line sonary-skeleton-section-title"></div><div class="sonary-skeleton-list">${trackRows()}</div><div class="sonary-skeleton-line sonary-skeleton-section-title" style="margin-top:30px"></div><div class="sonary-skeleton-grid">${playlistCards()}</div></div>`;
+    if (variant === 'profile-tracks') return `<div class="sonary-skeleton-view"><div class="sonary-skeleton-line sonary-skeleton-section-title"></div><div class="sonary-skeleton-list">${trackRows()}</div></div>`;
+    if (variant === 'profile-playlists') return `<div class="sonary-skeleton-view"><div class="sonary-skeleton-line sonary-skeleton-section-title"></div><div class="sonary-skeleton-grid">${playlistCards()}</div></div>`;
+    if (variant === 'playlists') return `<div class="sonary-skeleton-view sonary-skeleton-grid">${playlistCards(6)}</div>`;
     return `<div class="sonary-skeleton-view sonary-skeleton-grid">${diaryCards()}</div>`;
   };
 
   const createLayer = (variant, targeted = false) => {
-    const layer = document.createElement("div");
-    layer.className = `sonary-loading-layer${targeted ? " is-targeted" : ""}`;
-    layer.setAttribute("role", "status");
-    layer.setAttribute("aria-label", "Загрузка контента");
+    const layer = document.createElement('div');
+    layer.className = `sonary-loading-layer${targeted ? ' is-targeted' : ''}`;
+    layer.setAttribute('role', 'status');
+    layer.setAttribute('aria-label', 'Загрузка контента');
     layer.innerHTML = skeletonFor(variant);
     return layer;
   };
@@ -149,29 +117,27 @@
   if (hasExplicitTargets) {
     loadingTargets.forEach((target) => {
       const layer = createLayer(getVariant(target), true);
-      target.classList.add("sonary-loading-host");
+      target.classList.add('sonary-loading-host');
       target.append(layer);
-      layer.style.inset = "0";
+      layer.style.inset = '0';
       layers.push(layer);
     });
   } else if (!itemLoadingMode) {
     fallbackLayer = createLayer(getVariant(content));
-    contentWrapper.classList.add("sonary-loading-host");
+    contentWrapper.classList.add('sonary-loading-host');
     contentWrapper.append(fallbackLayer);
     layers.push(fallbackLayer);
   }
 
   const placeLayer = () => {
     if (!fallbackLayer) return;
-    fallbackLayer.style.inset = "auto";
+    fallbackLayer.style.inset = 'auto';
     const wrapperRect = contentWrapper.getBoundingClientRect();
     const contentRect = content.getBoundingClientRect();
-    const filterArea = content.querySelector(":scope > .filter-area");
+    const filterArea = content.querySelector(':scope > .filter-area');
     const filterRect = filterArea?.getBoundingClientRect();
     const contentTop = contentRect.top - wrapperRect.top;
-    const loadingTop = filterRect
-      ? Math.max(contentTop, filterRect.bottom - wrapperRect.top)
-      : contentTop;
+    const loadingTop = filterRect ? Math.max(contentTop, filterRect.bottom - wrapperRect.top) : contentTop;
     fallbackLayer.style.top = `${loadingTop}px`;
     fallbackLayer.style.right = `${Math.max(0, wrapperRect.right - contentRect.right)}px`;
     fallbackLayer.style.bottom = `${Math.max(0, wrapperRect.bottom - contentRect.bottom)}px`;
@@ -182,38 +148,22 @@
   const show = () => {
     clearTimeout(hideTimer);
     placeLayer();
-    heroTargets.forEach((hero) => hero.classList.add("sonary-hero-loading"));
-    layers.forEach((layer) => {
-      layer.hidden = false;
-      layer.classList.remove("is-hiding");
-    });
+    heroTargets.forEach((hero) => hero.classList.add('sonary-hero-loading'));
+    layers.forEach((layer) => { layer.hidden = false; layer.classList.remove('is-hiding'); });
   };
   const hide = () => {
-    heroTargets.forEach((hero) => hero.classList.remove("sonary-hero-loading"));
-    layers.forEach((layer) => layer.classList.add("is-hiding"));
-    hideTimer = setTimeout(
-      () =>
-        layers.forEach((layer) => {
-          layer.hidden = true;
-        }),
-      290,
-    );
+    heroTargets.forEach((hero) => hero.classList.remove('sonary-hero-loading'));
+    layers.forEach((layer) => layer.classList.add('is-hiding'));
+    hideTimer = setTimeout(() => layers.forEach((layer) => { layer.hidden = true; }), 290);
   };
 
   const resizeObserver = new ResizeObserver(placeLayer);
   resizeObserver.observe(contentWrapper);
   resizeObserver.observe(content);
-  window.addEventListener("resize", placeLayer);
-  content.addEventListener("scroll", placeLayer, { passive: true });
+  window.addEventListener('resize', placeLayer);
+  content.addEventListener('scroll', placeLayer, { passive: true });
 
-  window.SonaryLoading = {
-    show,
-    hide,
-    element: layers[0] || null,
-    elements: layers,
-    reposition: placeLayer,
-  };
+  window.SonaryLoading = { show, hide, element: layers[0] || null, elements: layers, reposition: placeLayer };
   requestAnimationFrame(placeLayer);
-  if (!document.body.hasAttribute("data-loading-persistent"))
-    setTimeout(hide, 900);
+  if (!document.body.hasAttribute('data-loading-persistent')) setTimeout(hide, 900);
 })();

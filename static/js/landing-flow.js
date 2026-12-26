@@ -72,16 +72,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const authError = (form, message = '') => {
     const error = form.querySelector('[data-auth-error]');
     error.textContent = t(message); error.hidden = !message;
-    form.elements.code.setAttribute('aria-invalid', String(!!message));
+    const recovery = form.elements.recovery_code;
+    const usingRecovery = recovery && !recovery.closest('[data-login-recovery-area]').hidden;
+    form.elements.code.setAttribute('aria-invalid', String(Boolean(message && !usingRecovery)));
+    recovery?.setAttribute('aria-invalid', String(Boolean(message && usingRecovery)));
   };
   let factorMethod = null, factorRecovery = false, factorSent = false, factorBusy = false;
   const factorSend = factorForm.querySelector('[data-login-resend]');
+  const alternatives = factorForm.querySelector('[data-login-alternatives]');
   const factorUpdate = () => {
+    alternatives.hidden = factorRecovery || !alternatives.childElementCount;
+    alternatives.querySelectorAll('button').forEach(button => { button.disabled = factorBusy; });
     factorForm.querySelector('[data-login-otp]').hidden = factorRecovery;
     factorForm.querySelector('[data-login-recovery-area]').hidden = !factorRecovery;
-    factorForm.elements.code.disabled = factorBusy || (factorMethod === 'email' && !factorSent);
+    factorForm.elements.code.disabled = factorBusy || (factorMethod !== 'totp' && !factorSent);
     factorForm.elements.recovery_code.disabled = factorBusy || !factorRecovery;
-    factorSend.hidden = factorRecovery || factorMethod !== 'email';
+    factorSend.hidden = factorRecovery || factorMethod === 'totp';
     factorSend.disabled = factorBusy || factorCooldown.remaining() > 0;
     factorForm.querySelector('[data-login-recovery]').disabled = factorBusy;
     factorForm.querySelector('[data-login-recovery]').textContent = t(factorRecovery ? 'Использовать текущий способ' : 'Использовать резервный код');
@@ -89,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.SonaryInputs.sync(factorForm.elements.code);
   };
   const factorCooldown = window.SonaryInputs.cooldown(factorSend, seconds => {
-    factorSend.textContent = seconds ? t('Повторная отправка через {seconds} с').replace('{seconds}', seconds) : t(factorSent ? 'Отправить повторно' : 'Отправить код');
+    factorSend.textContent = window.SonaryInputs.resendLabel(seconds, factorSent);
     factorUpdate();
   });
   factorForm.querySelector('[data-login-recovery]').addEventListener('click', () => {
@@ -99,18 +105,47 @@ document.addEventListener('DOMContentLoaded', () => {
     (factorRecovery ? factorForm.elements.recovery_code : factorForm.elements.code).focus();
   });
   factorForm.addEventListener('input', () => { window.SonaryInputs.sync(factorForm.elements.code); authError(factorForm); factorUpdate(); });
-  document.querySelector('[data-login-resend]')?.addEventListener('click', async event => {
-    if (factorBusy || factorCooldown.remaining()) return;
+  const displayFactor = result => {
+    factorMethod = result.method || factorMethod;
+    factorSent = result.sent ?? result.email_sent;
+    factorRecovery = false;
+    const label = factorForm.querySelector('[data-login-email]');
+    label.textContent = factorMethod === 'telegram' ? '@sonary_notice_bot' : result.masked_email || '';
+    label.hidden = !label.textContent || factorMethod === 'totp';
+    factorForm.querySelector('[data-login-factor-message]').textContent = t(factorMethod === 'telegram'
+      ? (factorSent ? 'Введите код, отправленный в Telegram.' : 'Запросите код в Telegram.') : factorMethod === 'totp'
+      ? 'Введите код из приложения-аутентификатора' : 'Получите код на email аккаунта.');
+    factorForm.querySelector('[data-auth-status]').textContent = t(result.error || '');
+    alternatives.replaceChildren();
+    for (const other of result.alternatives || []) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'auth-recovery';
+      if (other === factorMethod) continue;
+      button.textContent = other === 'telegram' ? 'Telegram' : t(other === 'totp' ? 'Приложение-аутентификатор' : 'Электронная почта');
+      button.addEventListener('click', () => resendFactor(other));
+      alternatives.append(button);
+    }
+    factorCooldown.start(result.resend_after ?? (factorSent && factorMethod !== 'totp' ? 60 : 0));
+    factorUpdate();
+  };
+  const resendFactor = async method => {
+    if (factorBusy || (method === factorMethod && factorCooldown.remaining())) return;
     factorBusy = true; authError(factorForm); factorUpdate();
     try {
-      await window.SonaryAuth.submit('second-factor/resend', new FormData());
-      factorSent = true;
-      factorForm.elements.code.value = '';
-      factorCooldown.start(60);
-      factorForm.querySelector('[data-auth-status]').textContent = t('Код отправлен. Проверьте почту.');
+      const data = new FormData();
+      data.set('method', method);
+      const result = await window.SonaryAuth.submit('second-factor/resend', data);
+      if (!result.sent && method !== factorMethod) {
+        authError(factorForm, t(result.error));
+        return;
+      }
+      if (result.sent) factorForm.elements.code.value = '';
+      displayFactor({ ...result, sent: result.sent || factorSent });
     } catch (error) { authError(factorForm, error.message); if (error.retryAfter) factorCooldown.start(error.retryAfter); }
     finally { factorBusy = false; factorUpdate(); if (factorSent) factorForm.elements.code.focus(); }
-  });
+  };
+  factorSend.addEventListener('click', () => resendFactor(factorMethod));
   let emailBusy = false, emailSent = false;
   const emailSend = emailForm.querySelector('[data-registration-resend]');
   const emailUpdate = () => {
@@ -121,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.SonaryInputs.sync(emailForm.elements.code);
   };
   const emailCooldown = window.SonaryInputs.cooldown(emailSend, seconds => {
-    emailSend.textContent = seconds ? t('Повторная отправка через {seconds} с').replace('{seconds}', seconds) : t(emailSent ? 'Отправить повторно' : 'Отправить код');
+    emailSend.textContent = window.SonaryInputs.resendLabel(seconds, emailSent);
     emailUpdate();
   });
   const registrationPending = result => {
@@ -144,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const result = await window.SonaryAuth.submit('registration/resend', new FormData());
       registrationPending(result);
-      emailForm.querySelector('[data-auth-status]').textContent = t('Код отправлен. Проверьте почту.');
+
     } catch (error) { authError(emailForm, error.message); if (error.retryAfter) emailCooldown.start(error.retryAfter); }
     finally { emailBusy = false; emailUpdate(); if (emailSent) emailForm.elements.code.focus(); }
   });
@@ -306,14 +341,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (result.requires_2fa) {
           form.reset();
           factorForm.reset();
-          factorMethod = result.method;
-          factorRecovery = false; factorSent = result.email_sent;
           authError(factorForm);
-          factorForm.querySelector('[data-login-email]').textContent = result.masked_email;
-          factorForm.querySelector('[data-login-email]').hidden = result.method !== 'email';
-          factorForm.querySelector('[data-auth-status]').textContent = result.method === 'email' ? t(result.email_sent ? 'Код отправлен. Проверьте почту.' : 'Письмо пока не отправлено. Повторите отправку или используйте резервный код.') : '';
-          document.querySelector('[data-login-factor-message]').textContent = t(result.method === 'totp' ? 'Введите код из приложения-аутентификатора' : 'Получите код на email аккаунта.');
-          factorCooldown.start(result.resend_after || 0); factorUpdate();
+          displayFactor(result);
           show('login-factor');
           return;
         }

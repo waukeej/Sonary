@@ -13,6 +13,7 @@ from pathlib import Path
 from flask import current_app
 from PIL import Image, ImageOps, UnidentifiedImageError
 from mutagen.mp3 import MP3
+from mutagen.id3 import ID3
 from mutagen.wave import WAVE
 from mutagen import MutagenError
 
@@ -83,6 +84,28 @@ def image(content):
     except (OSError, ValueError, UnidentifiedImageError, Image.DecompressionBombError, Image.DecompressionBombWarning):
         raise InvalidMedia('Не удалось прочитать обложку.') from None
 
+TAG_LIMITS = {'title': 150, 'artist': 100}
+
+
+def text_tags(tags):
+    values = {}
+    for name, frame in [('title', 'TIT2'), ('artist', 'TPE1')]:
+        tag = tags.get(frame)
+        if tag and tag.text:
+            values[name] = str(tag.text[0]).replace('\x00', '').strip()[:TAG_LIMITS[name]]
+    return values
+
+
+def preview_tags(upload):
+    if not upload:
+        return {}
+    try:
+        # Only the tag is submitted, not the audio stream.
+        return text_tags(ID3(io.BytesIO(upload.read(2 * 1024 * 1024)), load_v1=False))
+    except (MutagenError, EOFError, ValueError, OSError):
+        return {}
+
+
 def audio(upload):
     content = read_bounded(upload, current_app.config['TRACK_AUDIO_MAX_BYTES'], 'Аудиофайл должен быть не больше 80 МБ.')
     extension = Path(upload.filename or '').suffix.lower()
@@ -106,10 +129,7 @@ def audio(upload):
         raise InvalidMedia('Не удалось прочитать MP3 или WAV. Проверьте файл.') from None
     metadata = {'title': '', 'artist': '', 'cover': None, 'loudness': analyze_audio(content, extension)}
     if parsed.tags:
-        for name, frame in [('title', 'TIT2'), ('artist', 'TPE1')]:
-            tag = parsed.tags.get(frame)
-            if tag and tag.text:
-                metadata[name] = str(tag.text[0]).replace('\x00', '').strip()[:255]
+        metadata.update(text_tags(parsed.tags))
         for tag in parsed.tags.getall('APIC'):
             try:
                 metadata['cover'] = image(tag.data)

@@ -124,4 +124,4 @@ Settings retains its fixed shell.
 Mandatory verification after changing an existing account's email and Connections
 remain outside this update. `email_verified_address` identifies the address actually
 verified; a historical timestamp alone must not be treated as proof for another address.
-Telegram remains unavailable.
+Version 0.1.55 adds optional Telegram 2FA after migration 008. See [Telegram setup](SonaryBot/README.md).
