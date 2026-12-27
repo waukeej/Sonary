@@ -1,6 +1,4 @@
-import importlib.util
 import re
-from pathlib import Path
 from types import SimpleNamespace
 
 import pyotp
@@ -11,11 +9,8 @@ from test_security import setup, login, post, PASSWORD
 
 @pytest.fixture
 def bot():
-    path = Path(__file__).resolve().parents[1] / 'SonaryBot' / 'connections.py'
-    spec = importlib.util.spec_from_file_location('bot_connections', path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    from auth import telegram_connections
+    return telegram_connections
 
 
 USER = SimpleNamespace(id=5000000001, username=None, first_name='Example', language_code='en')

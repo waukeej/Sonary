@@ -55,6 +55,9 @@
   function refresh() {
     observer?.disconnect();
     visit(document.documentElement);
+    observe();
+  }
+  function observe() {
     observer?.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'aria-label', 'placeholder', 'alt'] });
   }
   window.SonaryI18n = {
@@ -65,7 +68,7 @@
       return walk(element);
     }
   };
-  Promise.all(['ru', 'en'].map(language => fetch(document.querySelector(`link[rel="localization"][hreflang="${language}"]`)?.href || `/static/localaise-${language}.json`, { cache: 'no-cache' }).then(response => {
+  window.SonaryI18n.ready = Promise.all(['ru', 'en'].map(language => fetch(document.querySelector(`link[rel="localization"][hreflang="${language}"]`)?.href || `/static/localaise-${language}.json`).then(response => {
     if (!response.ok) throw new Error('Localization unavailable');
     return response.json();
   }))).then(([russian, english]) => {
@@ -74,7 +77,14 @@
       en[key.replace(/^translation_overrides\./, '')] = value;
     });
     reverse = new Map(Object.entries(ru).map(([key, value]) => [normalize(value), key]));
-    observer = new MutationObserver(refresh);
+    observer = new MutationObserver(records => {
+      observer.disconnect();
+      for (const record of records) {
+        if (record.type === 'childList') record.addedNodes.forEach(visit);
+        else visit(record.target);
+      }
+      observe();
+    });
     refresh();
     document.addEventListener('sonary:language', refresh);
     document.dispatchEvent(new Event('sonary:translations-ready'));

@@ -4,7 +4,7 @@ const vm=require('node:vm');
 const fs=require('node:fs');
 function fixture(saved, volume) {
   const handlers={}, audioHandlers={}, storage=new Map(saved ? [['sonary-player:1',JSON.stringify(saved)]] : []);
-  const element=()=>({dataset:{},src:'/cover',style:{setProperty(){}},setAttribute(){},toggleAttribute(){},querySelector(){return element();}});
+  const element=()=>({dataset:{},src:'/cover',style:{setProperty(){}},setAttribute(){},toggleAttribute(){},addEventListener(){},querySelector(){return element();}});
   const bar=element();bar.dataset.playerUser='1';bar.querySelectorAll=()=>[element(),element(),element()];
   let audio;
   const context={console,Date,JSON,Number,Math,String,Boolean,Promise,Event:class{},

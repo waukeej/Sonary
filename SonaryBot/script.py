@@ -1,4 +1,5 @@
 import asyncio
+import sys
 import logging
 import urllib.request
 import msvcrt
@@ -10,7 +11,7 @@ from dotenv import load_dotenv
 from telegram import BotCommand, InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import ApplicationBuilder, CallbackQueryHandler, CommandHandler, filters
 
-from connections import account, connect, consume
+from sonary_api import account, consume, Unavailable
 
 
 COMMANDS = {
@@ -55,13 +56,16 @@ def keyboard(lang, home=False):
 
 
 def screen(user, section, payload=None):
-    if payload is not None:
-        with connect() as db:
-            status, preference = consume(db, payload, user)
-        lang = language(user, preference)
-        return TEXT[status][lang], keyboard(lang, True)
-    with connect() as db:
-        row = account(db, user.id)
+    try:
+        if payload is not None:
+            status, preference = consume(payload, user)
+            lang = language(user, preference)
+            return TEXT[status][lang], keyboard(lang, True)
+        row = account(user.id)
+    except Unavailable:
+        lang = language(user)
+        return ('Sonary временно недоступен. Попробуйте позже.',
+                'Sonary is temporarily unavailable. Please try again later.')[lang], keyboard(lang)
     lang = language(user, row and row['language'])
     def t(key):
         return TEXT[key][lang]
@@ -122,9 +126,18 @@ class PollingRequest(HTTPXRequest):
         return result
 
 
+def watch_stop_file(app, stop):
+    if stop.exists() and app.running:
+        app.stop_running()
+    else:
+        asyncio.get_running_loop().call_later(0.5, watch_stop_file, app, stop)
+
+
 async def setup_commands(app):
     if app.bot.username.lower() != 'sonary_notice_bot':
         raise SystemExit('BOT_TOKEN')
+    if len(sys.argv) == 3 and sys.argv[1] == '--sonary-stop-file':
+        watch_stop_file(app, Path(sys.argv[2]))
     for lang in (0, 1):
         commands = [BotCommand(key, labels[lang].split(' ', 1)[1] if key != 'start' else labels[lang])
                     for key, labels in COMMANDS.items()]
@@ -143,11 +156,11 @@ async def on_error(update, context):
 def main():
     load_dotenv(Path(__file__).with_name('.env'))
     # Transport logs and update tracebacks can include credentials or deep links.
-    for logger in ('telegram', 'httpx', 'httpcore', 'psycopg'):
+    for logger in ('telegram', 'httpx', 'httpcore'):
         logging.getLogger(logger).disabled = True
         logging.getLogger(logger).addHandler(logging.NullHandler())
         logging.getLogger(logger).propagate = False
-    for key in ('BOT_TOKEN', 'DB_HOST', 'DB_PORT', 'DB_USER', 'DB_NAME', 'DB_PASSWORD'):
+    for key in ('BOT_TOKEN', 'SONARY_SERVICE_TOKEN', 'SONARY_API_URL'):
         if not os.getenv(key):
             raise SystemExit(key)
     proxy = urllib.request.getproxies().get('https')

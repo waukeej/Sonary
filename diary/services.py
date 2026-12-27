@@ -148,3 +148,10 @@ def delete(user, ids):
     for kind, filename in files:
         media.remove(kind, filename)
     return {}
+
+
+def change_like(user, track_id, liked):
+    from playlists.system import set_like
+    with get_db().transaction():
+        permitted(queries.find(track_id, lock=True), user)
+        set_like(user['user_id'], track_id, liked)

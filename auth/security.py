@@ -45,7 +45,20 @@ def digest(value):
 def locked_security(user_id):
     db = get_db()
     db.execute('INSERT INTO user_security(user_id) VALUES (%s) ON CONFLICT DO NOTHING', (user_id,))
-    return db.execute('SELECT * FROM user_security WHERE user_id=%s FOR UPDATE', (user_id,)).fetchone()
+    return read_security(user_id, lock=True)
+
+
+def read_security(user_id, *, lock=False):
+    query = 'SELECT * FROM user_security WHERE user_id=%s'
+    return get_db().execute(query + (' FOR UPDATE' if lock else ''), (user_id,)).fetchone()
+
+
+def security_status(user_id):
+    row = read_security(user_id)
+    if row is None:
+        row = dict(user_id=user_id, two_factor_enabled=False, primary_2fa_method=None,
+                   email_enabled=False, totp_secret=None)
+    return public_state(row)
 
 
 def public_state(row):

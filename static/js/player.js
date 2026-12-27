@@ -79,6 +79,9 @@
     volumeControl.querySelector('[data-volume-mute]').addEventListener('click', toggleMute);
     volumeControl.querySelector('[data-volume-slider]').addEventListener('input', event => setVolume(Number(event.target.value) / 100));
     document.addEventListener('pointerdown', event => {if(!volumeControl.contains(event.target)) open(false);});
+    for (const event of ['sonary:dismiss-menus', 'sonary:navigate', 'sonary:popover-open']) {
+      document.addEventListener(event, () => open(false));
+    }
     volumeControl.addEventListener('keydown', event => {if(event.key === 'Escape') {event.stopPropagation();button.focus();open(false);}});
   }
   audio.addEventListener('volumechange', syncVolume);
@@ -171,15 +174,23 @@
       clear.setAttribute('aria-label', t('Очистить очередь')); clear.onclick = () => { queue=[]; select(-1, false); }; header.insertBefore(clear, header.lastElementChild);
     }
   };
-  const render = () => {
+  const info = bar.querySelector('.player-track-info');
+  const slideTrack = info && window.SonaryUI?.trackSlide?.(info);
+  const render = (direction = 0, updateQueue = true) => {
     const track = current();
+    const updateInfo = () => {
+      bar.querySelector('.title').textContent = track?.title || '—';
+      bar.querySelector('.artist').textContent = track?.artist || '—';
+      bar.querySelector('.player-cover').src = track?.cover || defaultCover;
+    };
+    if (bar.dataset.trackId !== String(track?.id || '')) {
+      if (slideTrack) slideTrack(bar.dataset.trackId && track ? direction : 0, updateInfo);
+      else updateInfo();
+    }
     bar.dataset.trackId = track?.id || '';
-    bar.querySelector('.title').textContent = track?.title || '—';
-    bar.querySelector('.artist').textContent = track?.artist || '—';
     const slider = bar.querySelector('.track-progress-slider');
     slider.dataset.duration = track?.duration_seconds || 0; slider.disabled = !track;
     bar.querySelector('.player-text').setAttribute('data-no-i18n','');
-    bar.querySelector('.player-cover').src = track?.cover || defaultCover;
     const controls = bar.querySelectorAll('.player-buttons button');
     controls[0].disabled = !track; controls[1].disabled = !track; controls[2].disabled = index + 1 >= queue.length;
     bar.querySelector('.player-actions button:has(.bi-plus-lg),.player-actions button:has(.bi-plus)')?.toggleAttribute('disabled', !track);
@@ -190,17 +201,18 @@
       button.setAttribute('aria-label', t(active ? 'Пауза' : 'Воспроизвести'));
       const icon = button.querySelector('i'); if (icon) icon.className = active ? 'bi bi-pause-fill' : 'bi bi-play-fill';
     });
-    progress(); renderQueue(); syncLikes(); save();
+    progress(); if (updateQueue) renderQueue(); syncLikes(); save();
   };
   const play = async () => { try { await configureGain(); await audio.play(); } catch (error) { if (error.name !== 'AbortError') { render(); window.SonaryUI?.notify(t('Нажмите Play, чтобы начать воспроизведение.'), 'error'); } } };
   const select = (at, playing = true, position = 0) => {
+    const direction = Math.sign(at - index);
     generation++; audio.pause(); index = at;
     audio.onloadedmetadata = null;
     const track = current();
     if (!track) { index=-1; audio.removeAttribute('src'); audio.load(); render(); return; }
     audio.src = track.audio_url;
     audio.onloadedmetadata = () => { if (position && Number.isFinite(audio.duration)) audio.currentTime = Math.min(position, audio.duration); progress(); };
-    render(); if (playing) play();
+    render(direction); if (playing) play();
   };
   const toggle = () => audio.paused ? play() : audio.pause();
   const enqueue = async (id, next = false) => {
@@ -225,7 +237,33 @@
     const token = ++generation;
     try { const tracks=await json(`/playlist/${Number(id)}/playback`); if (token !== generation) return; queue=tracks; select(queue.length ? 0 : -1); } catch { notify(); }
   };
+  const previous = () => {
+    if (index > 0) select(index - 1);
+    else if (index === 0) audio.currentTime = 0;
+  };
   const next = () => { if (index+1 < queue.length) select(index+1); else { audio.pause(); render(); } };
+  let swipe;
+  let suppressInfoClick = false;
+  info?.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch' || !event.isPrimary || !matchMedia('(max-width: 760px)').matches) return;
+    suppressInfoClick = false;
+    swipe = {id:event.pointerId, x:event.clientX, y:event.clientY};
+  });
+  info?.addEventListener('click', event => {
+    if (suppressInfoClick && event.pointerType === 'touch') event.stopPropagation();
+    suppressInfoClick = false;
+  });
+  info?.addEventListener('pointercancel', () => { swipe = undefined; });
+  info?.addEventListener('pointerup', event => {
+    if (swipe?.id !== event.pointerId) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    swipe = undefined;
+    if (Math.abs(dx) < 36 || Math.abs(dx) <= Math.abs(dy) * 1.5) return;
+    suppressInfoClick = true;
+    if (dx < 0 && index + 1 < queue.length) next();
+    if (dx > 0 && index > 0) previous();
+  });
   const removeQueue = at => {
     if(!Number.isInteger(at)||at<0||at>=queue.length)return;
     const wasPlaying=!audio.paused;queue.splice(at,1);
@@ -240,9 +278,11 @@
   const bindDocument = doc => {
     if(bound.has(doc)) return; bound.add(doc);
     doc.addEventListener('click', onClick, true); doc.addEventListener('input', onSeek, true);
-    doc.addEventListener('keydown', onKey, true); if(doc!==document) {render();refreshQueue();} refreshLikes();
+    doc.addEventListener('keydown', onKey, true);
+    if (doc === document) refreshLikes();
+    else render(0, false);
   };
-  window.SonaryPlayer = {enqueue, playTrack, playPlaylist, next, setVolume, toggleMute, reorder, bindDocument, swipeQueue, likeTrack, refreshLikes, refreshUI: render};
+  window.SonaryPlayer = {refreshQueue, enqueue, playTrack, playPlaylist, next, setVolume, toggleMute, reorder, bindDocument, swipeQueue, likeTrack, refreshLikes, refreshUI: render};
   const onClick = event => {
     const button=event.target.closest('button,.playlist-art-shell,.profile-playlist-cover'); if (!button || button.disabled) return;
     if (button.closest('.delete-mode,.is-remove-mode')) return;
@@ -251,7 +291,7 @@
     if (button.matches('.card-like-btn,.track-like-action,.track-like-btn')) action=()=>likeTrack(button.closest('[data-track-id]')?.dataset.trackId);
     else if (button.closest('.player-buttons')) {
       const at=[...button.parentElement.children].indexOf(button);
-      action=at===0 ? () => { if (audio.currentTime>3 || index===0) audio.currentTime=0; else if(index>0) select(index-1); } : at===1 ? toggle : next;
+      action=at===0 ? previous : at===1 ? toggle : next;
     } else if (button.matches('.listen-playlist-btn') && playlist) action=()=>playPlaylist(playlist.dataset.playlistId);
     else if (button.matches('.card-play-btn,.profile-track-actions button:first-child,.track-detail-page .listen-playlist-btn')) {
       const row=button.closest('[data-track-id]'); if(row && !row.classList.contains('is-remove-mode')) action=()=>playTrack(row.dataset.trackId);

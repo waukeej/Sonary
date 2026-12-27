@@ -25,7 +25,9 @@
     const buttons = root.matches?.('button') ? [root] : root.querySelectorAll('button');
     const roundButtons = '.playlist-more-btn,.track-more-btn,.track-edit-btn,.profile-settings-btn,.playlist-round-action,.profile-avatar-btn,.delete-card-selector';
     buttons.forEach((button)=>{
-      const iconOnly = !!button.querySelector('.bi') && !button.textContent.trim();
+      // A period label can still be empty while Calendar initializes its locale.
+      const iconOnly = !button.matches('.calendar-period-toggle') &&
+        !!button.querySelector('.bi') && !button.textContent.trim();
       button.classList.toggle('ui-square-button', iconOnly && !button.matches(roundButtons));
       button.title=inferTitle(button);
     });

@@ -31,10 +31,8 @@
 
     document.head.insertAdjacentHTML('beforeend', `<style>
       .sonary-queue-panel.is-modal[hidden]{display:none!important}
-      .sonary-queue-panel.is-modal{position:fixed;inset:0;z-index:50;display:grid;width:100%;height:100%;place-items:center;overflow:hidden;padding:24px 24px 98px;background:rgb(0 0 0 / 0%);border:0;border-radius:0;box-shadow:none;opacity:0;transition:background .28s ease,opacity .28s ease}
-      .sonary-queue-panel.is-modal.is-open{background:rgb(0 0 0 / 68%);opacity:1}.sonary-queue-panel.is-modal.is-closing{background:rgb(0 0 0 / 0%);opacity:0}
-      .sonary-queue-surface{display:grid;width:min(1160px,calc(100vw - 48px));height:min(calc(100vh - 122px),900px);grid-template-rows:auto minmax(0,1fr);overflow:hidden;border:1px solid #8b542d;border-radius:20px;background:rgb(36 24 18 / 88%);box-shadow:0 24px 70px rgb(0 0 0 / 48%);backdrop-filter:blur(8px);transform:translateY(calc(100% + 48px));transition:transform .32s cubic-bezier(.22,.8,.3,1)}
-      .sonary-queue-panel.is-modal.is-open .sonary-queue-surface{transform:translateY(0)}.sonary-queue-panel.is-modal.is-closing .sonary-queue-surface{transform:translateY(calc(100% + 48px))}
+      .sonary-queue-panel.is-modal{position:fixed;inset:0;z-index:50;display:grid;width:100%;height:100%;place-items:center;overflow:hidden;padding:24px 24px 98px;border:0;border-radius:0;box-shadow:none}
+      .sonary-queue-surface{display:grid;width:min(1160px,calc(100vw - 48px));height:min(calc(100vh - 122px),900px);grid-template-rows:auto minmax(0,1fr);overflow:hidden;border:1px solid #8b542d;border-radius:20px;background:rgb(36 24 18 / 88%);box-shadow:0 24px 70px rgb(0 0 0 / 48%);backdrop-filter:blur(8px)}
       .sonary-queue-surface .sonary-queue-head{position:relative;z-index:3;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid color-mix(in srgb,#8b542d 78%,transparent);border-radius:0;background:transparent;box-shadow:0 8px 16px rgb(0 0 0 / 14%)}
       .sonary-queue-head{display:flex;min-height:58px;align-items:center;justify-content:space-between;padding:0 16px;color:var(--theme-text);font-weight:700}.sonary-queue-head button{display:grid;width:36px;height:36px;place-items:center;padding:0}
       .sonary-queue-list{display:flex;min-width:0;min-height:0;flex-direction:column;gap:14px;overflow-x:hidden;overflow-y:auto;padding:16px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--theme-accent) var(--theme-inactive)}
@@ -52,8 +50,22 @@
     const originalClose = surface.querySelector('#closeSonaryQueue');
     const closeButton = originalClose.cloneNode(true);
     originalClose.replaceWith(closeButton);
-    const openQueue = () => { document.dispatchEvent(new CustomEvent('sonary:popover-open', { detail: { type: 'queue-modal' } })); panel.hidden = false; panel.classList.remove('is-closing'); requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('is-open'))); };
-    const closeQueue = () => { if (panel.hidden || panel.classList.contains('is-closing')) return; finishDrag(null, true); finishSwipe(true); panel.classList.remove('is-open'); panel.classList.add('is-closing'); setTimeout(() => { panel.hidden = true; panel.classList.remove('is-closing'); }, 330); };
+    const openQueue = () => {
+      if (!panel.hidden && !panel.classList.contains('is-closing')) return;
+      document.dispatchEvent(new CustomEvent('sonary:popover-open', {detail:{type:'queue-modal'}}));
+      window.SonaryModal.open(panel);
+    };
+    const closeQueue = () => {
+      if (panel.hidden || panel.classList.contains('is-closing')) return;
+      finishDrag(null, true);
+      finishSwipe(true);
+      window.SonaryModal.close(panel);
+    };
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || panel.hidden) return;
+      event.preventDefault();
+      closeQueue();
+    });
     toggle.addEventListener('click', openQueue); closeButton.addEventListener('click', closeQueue); panel.addEventListener('click', (event) => { if (event.target === panel) closeQueue(); });
     document.addEventListener('sonary:popover-open', (event) => { if (event.detail?.type !== 'queue-modal') closeQueue(); });
     let draggedItem = null;
@@ -203,6 +215,5 @@
     document.dispatchEvent(new Event('sonary:queue-ready'));
     return true;
   };
-  const timer = setInterval(() => { if (setup()) clearInterval(timer); }, 50);
-  setTimeout(() => clearInterval(timer), 5000);
+  document.addEventListener('DOMContentLoaded', setup, {once:true});
 })();

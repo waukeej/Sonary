@@ -1,7 +1,7 @@
 {% macro track_card(track) -%}
 <article class="track-card" data-track-id="{{ track.id }}" data-href="{{ track.detail_url }}" data-audio-url="{{ track.audio_url }}">
   <div class="track-card-top">
-    <img class="track-cover" src="{{ track.cover }}" alt="Обложка {{ track.title }}">
+    <img loading="lazy" decoding="async" class="track-cover" src="{{ track.cover }}" alt="Обложка {{ track.title }}">
     <div class="track-info" data-no-i18n><div class="track-title">{{ track.title }}</div><div class="track-artist">{{ track.artist }}</div></div>
     <div class="track-description" tabindex="0" data-no-i18n>{{ track.description }}</div>
     <div class="track-meta-badges"><div class="badge">{{ track.date }}</div><div class="badge">{{ track.time }}</div><div class="badge">{{ track.mood }}</div><div class="badge">{{ track.rating }}/10</div></div>

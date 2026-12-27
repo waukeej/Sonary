@@ -76,7 +76,7 @@ html[data-theme="light"]
     .auth-modal .settings-window,
     .logout-confirm-modal .settings-window
   ) {
-  background: rgb(255 255 255 / 94%) !important;
+  background: rgb(255 255 255) !important;
 }
 
 html[data-theme="light"]
@@ -294,10 +294,7 @@ html[data-theme="light"]
 }
 html[data-theme="light"]
   :is(.creation-modal, .playlist-track-picker, .sonary-queue-panel.is-modal) {
-  background: rgb(32 33 36 / 28%) !important;
-}
-html[data-theme="light"] .sonary-queue-panel.is-modal.is-closing {
-  background: transparent !important;
+  background: rgb(32 33 36 / 28%);
 }
 html[data-theme="light"] .settings-account-actions .settings-danger {
   color: #b3261e !important;

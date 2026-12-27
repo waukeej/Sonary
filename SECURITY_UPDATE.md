@@ -2,12 +2,9 @@
 
 ## Existing installation
 
-Back up an existing installation before applying missing migrations. Apply
-`006_security.sql` followed by `007_registration_verification.sql` once, after
-the baseline schema (migrations 001–005). For a fresh database, follow README.
-Do not run the baseline schema against an existing database or reapply migrations.
-Release packaging does not execute SQL. Migration 007 adds nullable
-`email_verified_at` / `email_verified_address` columns
+Migrations `006_security.sql` and `007_registration_verification.sql` are applied
+to the local project. Do not run them again. On another installation apply 007
+after 006. It adds nullable `email_verified_at` / `email_verified_address` columns
 and separate pending-registration and rate-limit tables. Existing accounts retain
 access with null verification metadata; their historical emails are not marked verified.
 The existing requirements include pyotp, qrcode and Pillow; no new dependency is
@@ -93,9 +90,9 @@ No verified-email status is invented.
 
 ## Completion and deferred work
 
-Before deploying 0.1, configure an SMTP provider in the deployment environment and
-confirm delivery with a designated account. No real mail is sent during release
-packaging. Production deployment additionally needs HTTPS and
+The remaining operational step for 0.1 is to configure a real SMTP provider and
+confirm delivery with a designated account. No real mail is sent during this
+finalization. Production deployment additionally needs HTTPS and
 `SESSION_COOKIE_SECURE=true`.
 
 ## Registration verification and shared auth controls
@@ -124,4 +121,16 @@ Settings retains its fixed shell.
 Mandatory verification after changing an existing account's email and Connections
 remain outside this update. `email_verified_address` identifies the address actually
 verified; a historical timestamp alone must not be treated as proof for another address.
-Version 0.1.55 adds optional Telegram 2FA after migration 008. See [Telegram setup](SonaryBot/README.md).
+## 0.1.55 — Telegram
+
+Since v0.2 only Flask connects to localhost:5432/Users, schema public.
+SonaryBot uses API v1 with a separate scoped SONARY_SERVICE_TOKEN. Set BOT_TOKEN for both processes. Check telegram_connections
+and security_challenges_method_check before applying 008. If both are already
+present with the correct definitions, skip it. Back up Users before migration.
+
+The five-minute private link is single-use. Linking does not enroll a factor.
+Verify the six-digit OTP to enroll. Codes last ten minutes, with a 60-second
+resend interval and five attempts. A Telegram outage never authorizes a session.
+Use a previously verified method or a recovery code. A 120-second security
+grant is not extended by changes. Disable the last factor explicitly before
+unlinking. Notification preferences do not affect OTP delivery.

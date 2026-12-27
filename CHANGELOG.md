@@ -1,5 +1,25 @@
 # Changelog
 
+## Sonary v0.2 — API Update
+
+### Added
+
+- Introduced 25 API v1 operations, opt-in local Swagger UI and OpenAPI documentation.
+- Added scoped Telegram service access and Windows scripts for starting and stopping managed processes.
+- Added layout-aware loading placeholders for six views and a localized retry screen when the server is unavailable.
+
+### Changed
+
+- SonaryBot now uses the API for linking and connection status. Only Flask needs database credentials.
+- Reduced repeated database work during navigation and reused the player, queue and navigation shell. Versioned static assets and deferred offscreen images reduce repeated downloads.
+- Updated Calendar month controls, cross-frame menu dismissal, initial diary layout and motion, including track transitions and mobile swipes.
+
+### Deployment and verification
+
+- Install the updated requirements in both environments. Keep migration 008, configure BOT_TOKEN in both environments and set a separate shared SONARY_SERVICE_TOKEN with the documented scopes. No additional schema changes are required.
+- Selected tests and a local polling startup check passed. Live Telegram OTP delivery after the API switch remains unverified.
+- Shared audio storage and opt-in embeds are design proposals only.
+
 ## Sonary v0.1.55 — Telegram Update
 
 ### Added

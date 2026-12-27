@@ -8,6 +8,9 @@ def load_config():
     load_dotenv(Path(__file__).with_name('.env'))
     return {
         'SECRET_KEY': os.getenv('SECRET_KEY'),
+        'SONARY_SERVICE_TOKEN': os.getenv('SONARY_SERVICE_TOKEN', ''),
+        'SONARY_SERVICE_SCOPES': frozenset(os.getenv('SONARY_SERVICE_SCOPES', '').split()),
+        'API_DOCS_ENABLED': os.getenv('API_DOCS_ENABLED', 'false').lower() == 'true',
         'BOT_TOKEN': os.getenv('BOT_TOKEN', ''),
         'MAIL_HOST': os.getenv('MAIL_HOST', ''),
         'MAIL_PORT': os.getenv('MAIL_PORT', '587'),

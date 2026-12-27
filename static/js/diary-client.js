@@ -19,6 +19,7 @@
       const response = await fetch(url, {method:'POST',credentials:'same-origin',body:data,
         headers:{'X-CSRFToken':token.csrf_token,'Accept':'application/json'}});
       if (response.ok && response.redirected) {
+        if (url.includes('/delete') || url.includes('/edit')) window.SonaryPlayer?.refreshQueue?.();
         if (root.id === 'trackCreationForm' && /^\/track\/\d+\/?$/.test(new URL(response.url).pathname)) window.SonaryUI?.notifyNext('Трек создан.');
         if(window.SonaryNavigation) window.SonaryNavigation.go(response.url); else location.assign(response.url); return true; }
       const result = await response.json();

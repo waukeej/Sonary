@@ -1,8 +1,17 @@
 (() => {
-  const shell = window.parent !== window && window.parent.SonaryShell;
+  let shell;
+  try { shell = window.parent !== window && window.parent.SonaryShell; }
+  catch { return; }
   if (shell) {
     document.documentElement.classList.add('sonary-frame');
     window.SonaryNavigation={go:url=>shell.go(url)};
+    document.addEventListener('DOMContentLoaded', async () => {
+      await window.SonaryI18n?.ready;
+      window.parent.requestAnimationFrame(() => shell.ready(document));
+    }, {once:true});
+    const dismissShellMenus = () => window.parent.document.dispatchEvent(new Event('sonary:dismiss-menus'));
+    document.addEventListener('pointerdown', dismissShellMenus, true);
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') dismissShellMenus(); }, true);
     document.addEventListener('sonary:theme',()=>window.parent.SonaryPreferences?.setTheme(window.SonaryPreferences.theme));
     document.addEventListener('sonary:language',()=>window.parent.SonaryPreferences?.setLanguage(document.documentElement.lang));
   } else window.SonaryNavigation ||= {go:url=>location.assign(url)};

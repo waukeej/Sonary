@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const diaryButton = document.getElementById('diaryNavBtn');
   const minWidthForTwoCards = 900;
   const storageKey = 'sonary-content-view';
-  let selectedGridView = localStorage.getItem(storageKey) !== 'list';
+  let selectedGridView = document.documentElement.dataset.diaryView !== 'list';
 
   const applyMode = (gridView, persist = false) => {
     if (!button || !content) return;
@@ -16,7 +16,11 @@ document.addEventListener('DOMContentLoaded', () => {
     window.setBootstrapButtonIcon?.(button, gridView, false);
     if (persist) {
       selectedGridView = gridView;
-      localStorage.setItem(storageKey, gridView ? 'grid' : 'list');
+      document.documentElement.dataset.diaryView = gridView ? 'grid' : 'list';
+      if (window.parent !== window && window.parent.SonaryShell) {
+        window.parent.document.documentElement.dataset.diaryView = document.documentElement.dataset.diaryView;
+      }
+      try { localStorage.setItem(storageKey, document.documentElement.dataset.diaryView); } catch {}
     }
   };
 
@@ -43,7 +47,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   syncViewToggle();
-  requestAnimationFrame(syncViewToggle);
   if (tracks) {
     new MutationObserver(records => {
       if (records.some(({target}) => target === tracks || target.parentElement === tracks)) syncViewToggle();

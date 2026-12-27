@@ -8,11 +8,17 @@ from test_auth import setup, post
 from diary_fixtures import wav_bytes, mp3_bytes, png_bytes
 
 @pytest.fixture
-def diary_setup(setup, tmp_path):
+def diary_setup(setup, tmp_path, monkeypatch):
     app, client, db = setup
     app.config.update(TRACK_AUDIO_FOLDER=str(tmp_path/'audio'), TRACK_COVER_FOLDER=str(tmp_path/'covers'))
+    for table in ('pending_registrations','registration_rate_limits','user_security',
+                  'security_challenges','security_recovery_codes','telegram_connections'):
+        db.execute(f'CREATE TEMP TABLE {table} (LIKE public.{table} INCLUDING ALL) ON COMMIT DROP')
+    db.execute('SET LOCAL search_path TO pg_temp, pg_catalog')
+    app.test_codes = {}
+    monkeypatch.setattr('auth.mail.send_otp', lambda address, code: app.test_codes.update({address:code}))
     name = 'd'+uuid.uuid4().hex[:10]
-    assert post(client, 'register', dict(username=name,email=name+'@example.test',password='Test-pass-938!',passwordConfirmation='Test-pass-938!')).status_code == 201
+    register_test_user(app, client, name)
     yield app, client, db, name, tmp_path
 
 def send(client, url, data, json=False):
@@ -34,10 +40,18 @@ def create(client, **changes):
 def row(db, id):
     return db.execute('SELECT * FROM tracks WHERE track_id=%s',(id,)).fetchone()
 
+def register_test_user(app, client, name):
+    email = name + '@example.test'
+    registration = post(client, 'register', dict(username=name, email=email,
+                        password='Test-pass-938!', passwordConfirmation='Test-pass-938!'))
+    assert registration.json['requires_email_verification']
+    assert post(client, 'registration/confirm', {'code': app.test_codes.pop(email)}).status_code == 201
+
+
 def other_client(app):
     client = app.test_client()
     name = 'o'+uuid.uuid4().hex[:10]
-    assert post(client,'register',dict(username=name,email=name+'@example.test',password='Test-pass-938!',passwordConfirmation='Test-pass-938!')).status_code == 201
+    register_test_user(app, client, name)
     return client
 
 def test_anonymous_and_csrf(setup):

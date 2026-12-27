@@ -2,6 +2,9 @@
 (() => {
   const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Session-only preference. */ } };
+  const root = document.documentElement;
+  root.classList.toggle('sidebar-expanded', read('sonary-sidebar-collapsed') === 'false');
+  root.dataset.diaryView = read('sonary-content-view') === 'list' ? 'list' : 'grid';
   const system = matchMedia('(prefers-color-scheme: dark)');
   const savedLanguage = read('sonary-language');
   let language = ['ru', 'en'].includes(savedLanguage) ? savedLanguage :

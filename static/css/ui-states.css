@@ -44,7 +44,7 @@
   line-height: 1.45;
   white-space: normal;
   overflow-wrap: anywhere;
-  animation: ui-notice-enter 0.22s ease-out both;
+  animation: ui-notice-enter var(--motion-notice, 180ms) ease-out both;
 }
 
 .ui-notice--error {
@@ -173,5 +173,55 @@
   .ui-notice,
   .ui-notice.is-leaving {
     animation: none;
+  }
+}
+
+:root {
+  --motion-button: 120ms;
+  --motion-menu: 150ms;
+  --motion-dialog: 180ms;
+  --motion-notice: 180ms;
+  --motion-sidebar: 200ms;
+}
+
+:is(.settings-modal, .creation-modal, .playlist-track-picker, .sonary-queue-panel.is-modal).is-open {
+  animation: motion-overlay var(--motion-dialog) ease-out;
+}
+
+:is(.settings-modal, .creation-modal, .playlist-track-picker, .sonary-queue-panel.is-modal).is-closing {
+  pointer-events: none;
+  animation: motion-overlay var(--motion-dialog) ease-out reverse both;
+}
+
+.is-open > :is(.settings-window, .creation-window, .playlist-track-picker-window, .sonary-queue-surface) {
+  animation: motion-dialog var(--motion-dialog) ease-out;
+}
+
+.is-closing > :is(.settings-window, .creation-window, .playlist-track-picker-window, .sonary-queue-surface) {
+  animation: motion-dialog var(--motion-dialog) ease-out reverse both;
+}
+
+:is(.profile-dropdown, .date-range-popover, .track-more-menu, .playlist-more-menu,
+    .queue-action-menu, .add-playlist-menu, .calendar-period-popover):not([hidden]) {
+  animation: motion-menu var(--motion-menu) ease-out;
+}
+
+@keyframes motion-overlay {
+  from { background-color: transparent; }
+}
+@keyframes motion-dialog {
+  from { opacity: 0; transform: scale(.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes motion-menu {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-button: 0ms;
+    --motion-menu: 0ms;
+    --motion-dialog: 0ms;
+    --motion-notice: 0ms;
+    --motion-sidebar: 0ms;
   }
 }

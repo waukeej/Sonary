@@ -8,22 +8,15 @@ bp = Blueprint('diary', __name__)
 @bp.get('/tracks/likes')
 @login_required
 def liked_tracks():
-    from database import get_db
-    return jsonify(ids=[r['track_id'] for r in get_db().execute(
-        "SELECT l.track_id FROM track_likes l JOIN tracks t USING(track_id) WHERE l.user_id=%s "
-        "AND (t.user_id=%s OR t.privacy='public')", (g.user['user_id'],g.user['user_id'])).fetchall()])
+    return jsonify(ids=[r['track_id'] for r in queries.likes(g.user['user_id'])])
 
 @bp.post('/track/<int:track_id>/like')
 @login_required
 def like(track_id):
-    from database import get_db
-    from playlists.system import set_like
     data = request.get_json(silent=True)
     if not isinstance(data, dict) or set(data) != {'liked'} or type(data['liked']) is not bool:
         abort(400)
-    with get_db().transaction():
-        services.permitted(queries.find(track_id, lock=True), g.user)
-        set_like(g.user['user_id'],track_id,data['liked'])
+    services.change_like(g.user, track_id, data['liked'])
     return jsonify(id=track_id,liked=data['liked'])
 
 def view_track(row):
@@ -39,8 +32,9 @@ def view_track(row):
                 cover=url_for('diary.track_media', track_id=row['track_id'], kind='cover') if row['cover_filename'] else url_for('static', filename='images/sonary-logo.jpg'),
                 audio_url=url_for('diary.track_media', track_id=row['track_id'], kind='audio') if row['audio_filename'] else '')
 
-def activity_data(user):
-    rows = queries.list_owned(user['user_id'])
+def activity_data(user, rows=None):
+    if rows is None:
+        rows = queries.list_owned(user['user_id'])
     dates = [r['entry_date'] for r in rows if r['entry_date']]
     start = user['created_at'].date() if user['created_at'] else (min(dates) if dates else date.today())
     if dates:
@@ -147,11 +141,8 @@ def track_media(track_id, kind):
         abort(404)
     row = services.permitted(queries.find(track_id), g.user)
     filename = row[kind + '_filename']
-    try:
-        target = media.path(kind, filename)
-    except ValueError:
-        abort(404)
-    if not target.is_file():
+    target = media.available_path(kind, filename)
+    if target is None:
         abort(404)
     mimetype = 'image/png' if kind == 'cover' else 'audio/wav' if filename.endswith('.wav') else 'audio/mpeg'
     response = send_file(target, mimetype=mimetype, conditional=True)

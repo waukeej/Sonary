@@ -1,0 +1,67 @@
+{% macro lines(n=2) -%}
+<div class="placeholder-copy">{% for i in range(n) %}<i class="placeholder"></i>{% endfor %}</div>
+{%- endmacro %}
+{% macro rows() -%}
+{% for i in range(5) %}
+  <div class="profile-track"><div class="profile-track-cover placeholder"></div>{{ lines() }}<i class="placeholder"></i></div>
+{% endfor %}
+{%- endmacro %}
+{% macro hero(profile=false) -%}
+<section class="{{ 'profile-hero' if profile else 'track-detail-hero' }}">
+  <div class="{{ 'profile-page-avatar' if profile else 'detail-cover-frame' }} placeholder"></div>
+  {{ lines(5) }}
+</section>
+{%- endmacro %}
+{% macro collection(playlist) -%}
+<div class="filter-area"><div class="filter-bar">
+  <i class="filter-field placeholder"></i>{% if not playlist %}<i class="filter-field placeholder"></i>{% endif %}
+  <div class="filter-form-actions placeholder"></div>
+  <div class="filter-actions">{% for i in range(3) %}<i class="placeholder"></i>{% endfor %}</div>
+</div></div>
+<div class="diary-action-row">{% for i in range(2) %}<div class="diary-action-card create-entry-card create-track-card"><div class="create-entry-art placeholder"></div>{{ lines() }}</div>{% endfor %}</div>
+{% if playlist %}
+<div class="playlists-grid">{% for i in range(6) %}
+  <div class="playlist-card"><div class="playlist-art-shell placeholder"></div>{{ lines(3) }}</div>
+{% endfor %}</div>
+{% else %}
+{% for i in range(6) %}
+  <div class="track-card loading-track">
+    <div class="track-card-top">
+      <div class="track-cover placeholder"></div><div class="track-info"><i class="placeholder"></i><i class="placeholder"></i></div>
+      <div class="track-description placeholder"></div>
+      <div class="track-meta-badges">{% for j in range(4) %}<i class="placeholder"></i>{% endfor %}</div>
+    </div>
+    <div class="track-card-bottom"><i class="placeholder"></i></div>
+  </div>
+{% endfor %}
+{% endif %}
+{%- endmacro %}
+{% for name in ['diary','playlists','profile','calendar','track','playlist'] %}
+<template id="loading-{{ name }}">
+  <div class="content {{ name }}{{ '-detail' if name in ['track','playlist'] else '' }}-page" inert aria-hidden="true">
+    {% if name in ['diary','playlists'] %}
+      {{ collection(name == 'playlists') }}
+    {% elif name == 'calendar' %}
+      <div class="calendar-panel">
+        <div class="calendar-controls"><i class="placeholder"></i><i class="placeholder"></i><i class="placeholder"></i></div>
+        <div class="calendar-heading">{{ lines() }}</div>
+        <div class="calendar-grid-stage"><div class="calendar-grid">
+          {% for i in range(49) %}<i class="placeholder"></i>{% endfor %}
+        </div></div>
+      </div>
+    {% elif name == 'profile' %}
+      {{ hero(true) }}
+      <div class="profile-activity placeholder"></div>
+      <div class="profile-load-region">
+        <div class="profile-section">{{ lines(1) }}{{ rows() }}</div>
+        <div class="profile-section">{{ lines(1) }}<div class="profile-playlist-list">{% for i in range(4) %}<div class="profile-playlist placeholder"></div>{% endfor %}</div></div>
+      </div>
+    {% else %}
+      {{ hero() }}
+      <div class="track-detail-actions">{{ lines(1) }}</div>
+      {% if name == 'track' %}<div class="track-long-text">{{ lines(9) }}</div>
+      {% else %}<div class="playlist-track-list">{{ rows() }}</div>{% endif %}
+    {% endif %}
+  </div>
+</template>
+{% endfor %}

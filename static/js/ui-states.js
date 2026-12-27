@@ -50,6 +50,60 @@
     target.innerHTML = `<div class="ui-empty-state"><div><h2>${title}</h2><p>${text}</p></div></div>`;
   };
 
+  const menus = new Set();
+  const closeMenus = (except, target, restoreFocus = false) => {
+    let closed = false;
+    for (const entry of menus) {
+      const button = entry.anchor();
+      if (entry.type === except || entry.menu.hidden ||
+          (target && (entry.menu.contains(target) || button?.contains(target)))) continue;
+      entry.close();
+      if (restoreFocus) button?.focus();
+      closed = true;
+    }
+    return closed;
+  };
+  const dismissFrame = () => document.getElementById('sonaryPage')?.contentDocument
+    ?.dispatchEvent(new Event('sonary:dismiss-menus'));
+  document.addEventListener('pointerdown', event => {
+    closeMenus(null, event.target);
+    dismissFrame();
+  }, true);
+  document.addEventListener('click', event => closeMenus(null, event.target), true);
+  document.addEventListener('sonary:dismiss-menus', () => closeMenus());
+  document.addEventListener('sonary:navigate', () => closeMenus());
+  document.addEventListener('sonary:popover-open', event => {
+    closeMenus(event.detail?.type);
+    dismissFrame();
+    if (window.parent !== window && window.parent.SonaryShell) {
+      window.parent.document.dispatchEvent(new Event('sonary:dismiss-menus'));
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    dismissFrame();
+    if (closeMenus(null, null, true)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+  const registerMenu = (menu, type, anchor, close) => menus.add({menu, type, anchor, close});
+  const anchoredMenu = (button, menu, type, onOpen) => {
+    const close = () => {
+      menu.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+    };
+    registerMenu(menu, type, () => button, close);
+    button.addEventListener('click', () => {
+      if (!menu.hidden) return close();
+      document.dispatchEvent(new CustomEvent('sonary:popover-open', {detail:{type}}));
+      menu.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      onOpen?.();
+    });
+    return close;
+  };
+
   // The same anchor and viewport rules apply to both music menus.
   const popover = (menu, type, isTrigger, onOpen) => {
     let anchor;
@@ -82,19 +136,46 @@
       onOpen?.();
       position();
     }, true);
-    document.addEventListener('sonary:popover-open', event => { if (event.detail?.type !== type) close(); });
-    document.addEventListener('keydown', event => {
-      if (!menu.hidden && event.key === 'Escape') {
-        event.preventDefault();
-        anchor?.focus();
-        close();
-      }
-    });
+    registerMenu(menu, type, () => anchor, close);
     window.addEventListener('resize', position);
     window.addEventListener('scroll', position, true);
     return close;
   };
-  window.SonaryUI = { notify, notifyNext, showEmpty, popover };
+  const trackSlide = (area) => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let cancel = () => {};
+    reduced.addEventListener?.('change', () => { if (reduced.matches) cancel(); });
+
+    return (direction, update) => {
+      cancel();
+      if (!direction || reduced.matches || !area.animate || !area.clientWidth) {
+        update();
+        return;
+      }
+
+      const outgoing = area.cloneNode(true);
+      outgoing.classList.add('player-track-outgoing');
+      outgoing.setAttribute('aria-hidden', 'true');
+      outgoing.inert = true;
+      outgoing.querySelectorAll('.music-text-run').forEach(run => run.replaceWith(...run.childNodes));
+      outgoing.querySelectorAll('.is-scrolling').forEach(node => node.classList.remove('is-scrolling'));
+      const incoming = [...area.children];
+      update();
+      area.append(outgoing);
+      const distance = area.clientWidth * direction;
+      const options = {duration:260, easing:'cubic-bezier(.25,.7,.25,1)'};
+      const slide = (node, from, to) => node.animate(
+        [{transform:'translateX(' + from + 'px)'}, {transform:'translateX(' + to + 'px)'}], options);
+      const animations = [slide(outgoing, 0, -distance), ...incoming.map(node => slide(node, distance, 0))];
+      cancel = () => {
+        animations.forEach(animation => animation.cancel());
+        outgoing.remove();
+        cancel = () => {};
+      };
+      animations[0].addEventListener('finish', cancel, {once:true});
+    };
+  };
+  window.SonaryUI = { notify, notifyNext, showEmpty, popover, anchoredMenu, trackSlide };
 
   document.addEventListener('DOMContentLoaded', () => {
     try {

@@ -70,17 +70,14 @@ html:not([data-theme="light"]) .settings-nav .settings-tab:disabled {
 
 /* Decorative motion only: no blanket reset on modal roots or range controls. */
 :is(
-  button,
   a,
   .header,
-  .sidebar,
   .main-container,
   .content-wrapper,
   .content,
   .filter-area,
   .filter-bar,
   .filter-field,
-  .date-range-popover,
   .track-card,
   .playlist-card,
   .profile-track,
@@ -95,7 +92,6 @@ html:not([data-theme="light"]) .settings-nav .settings-tab:disabled {
   .player-volume-popup,
   .player-volume-surface,
   .ui-bottom-nav,
-  .ui-notice,
   .playlist-art,
   .playlist-art-shell > .bi,
   .profile-track-cover img,
@@ -132,13 +128,16 @@ html:not([data-theme="light"]) .settings-nav .settings-tab:disabled {
   transition: none !important;
   animation: none !important;
 }
+.sidebar.sidebar-motion {
+  transition: width var(--motion-sidebar) ease-out, padding var(--motion-sidebar) ease-out;
+}
 .create-entry-card:hover {
   transform: none !important;
 }
 
 @media (max-width: 760px) {
   /* Keep the iframe viewport above both fixed bars, including its dialogs. */
-  .persistent-shell #sonaryPage {
+  .persistent-shell .page-stage {
     margin-bottom: calc(
       var(--mobile-player-height) + var(--mobile-nav-height) +
         var(--mobile-safe-bottom)
@@ -1426,9 +1425,6 @@ body:has(.playlist-detail-page) .main-container,
   padding: 32px;
 }
 
-/* Поверхности всех окон повторяют полупрозрачную карточку стартовой страницы.
-   В отдельных старых компонентах фон задавался более специфичными правилами,
-   поэтому здесь намеренно закреплён единый фон. */
 .settings-window,
 .creation-window,
 .playlist-track-picker-window,
@@ -1437,17 +1433,13 @@ body:has(.playlist-detail-page) .main-container,
 .sonary-queue-panel.is-modal .sonary-queue-surface {
   border-color: #8b542d !important;
   border-radius: 20px !important;
-  background: rgb(36 24 18 / 88%) !important;
+  background: rgb(36 24 18) !important;
   box-shadow: 0 24px 70px rgb(0 0 0 / 48%) !important;
   backdrop-filter: blur(8px);
 }
 
 .sonary-queue-panel.is-modal {
-  background: rgb(0 0 0 / 68%) !important;
-}
-
-.sonary-queue-panel.is-modal.is-closing {
-  background: rgb(0 0 0 / 0%) !important;
+  background: rgb(0 0 0 / 68%);
 }
 
 .sonary-queue-surface .sonary-queue-head,

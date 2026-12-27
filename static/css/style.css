@@ -34,7 +34,7 @@ button {
   padding: 0;
   border-radius: 4px;
   font-weight: bold;
-  transition: all 0.2s;
+  transition: background-color var(--motion-button), color var(--motion-button), border-color var(--motion-button);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -107,8 +107,8 @@ button .text {
   justify-content: space-between;
   padding: 15px;
   transition:
-    width 0.3s ease,
-    padding 0.3s ease;
+    width var(--motion-sidebar) ease-out,
+    padding var(--motion-sidebar) ease-out;
   flex-shrink: 0; /* Не сжимается */
   overflow: hidden; /* Скролл запрещен */
 }
@@ -1227,42 +1227,6 @@ button.is-active .bi {
   color: var(--theme-text);
 }
 
-/* Единое появление и закрытие окон. Состояния переключает SonaryModal. */
-.settings-modal,
-.creation-modal,
-.playlist-track-picker {
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.settings-window,
-.creation-window,
-.playlist-track-picker-window {
-  opacity: 0;
-  transform: translateY(12px) scale(0.985);
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s ease;
-}
-
-.settings-modal.is-open,
-.creation-modal.is-open,
-.playlist-track-picker.is-open {
-  opacity: 1;
-}
-
-.settings-modal.is-open .settings-window,
-.creation-modal.is-open .creation-window,
-.playlist-track-picker.is-open .playlist-track-picker-window {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.settings-modal.is-closing,
-.creation-modal.is-closing,
-.playlist-track-picker.is-closing {
-  opacity: 0;
-}
 .creation-header,
 .creation-footer {
   flex: none;
@@ -3171,7 +3135,7 @@ body {
 }
 
 /* Единый вид всех квадратных кнопок с иконкой на любом размере экрана. */
-.ui-square-button {
+.ui-square-button:not(.calendar-period-toggle) {
   width: var(--button-size) !important;
   min-width: var(--button-size) !important;
   height: var(--button-size) !important;

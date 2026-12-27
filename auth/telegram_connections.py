@@ -1,16 +1,6 @@
 import hashlib
-import os
 import re
-
 import psycopg
-from psycopg.rows import dict_row
-
-
-def connect():
-    return psycopg.connect(host=os.environ['DB_HOST'], port=os.environ['DB_PORT'],
-                           dbname=os.environ['DB_NAME'], user=os.environ['DB_USER'],
-                           password=os.environ['DB_PASSWORD'], connect_timeout=4,
-                           row_factory=dict_row, options='-c statement_timeout=6000')
 
 
 def consume(db, payload, user):

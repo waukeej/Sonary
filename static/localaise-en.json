@@ -243,5 +243,6 @@
     "message_21": "Select between 1 and 100 entries.",
     "message_22": "Change cover",
     "message_23": "Set automatically"
-  }
+  },
+  "navigation_error": {"title": "Server unavailable", "message": "Could not connect to Sonary", "retry": "Retry"}
 }

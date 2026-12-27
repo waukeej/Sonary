@@ -26,6 +26,14 @@ def path(kind, filename):
         raise ValueError('Invalid storage filename')
     return Path(current_app.config['TRACK_AUDIO_FOLDER' if kind == 'audio' else 'TRACK_COVER_FOLDER']) / filename
 
+def available_path(kind, filename):
+    try:
+        target = path(kind, filename)
+        return target if target.is_file() else None
+    except (ValueError, OSError):
+        return None
+
+
 def remove(kind, filename):
     if filename:
         try:

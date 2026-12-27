@@ -158,21 +158,13 @@
       grid.querySelector('.is-selected')?.classList.remove('is-selected');
       window.SonaryModal?.close(recordsModal);
     };
-    periodToggle.addEventListener('click', () => {
-      const willOpen = periodPopover.hidden;
-      periodPopover.hidden = !willOpen;
-      periodToggle.setAttribute('aria-expanded', String(willOpen));
-      if (willOpen) { periodView = 'months'; renderPeriodPicker(); }
+    window.SonaryUI.anchoredMenu(periodToggle, periodPopover, 'calendar-period', () => {
+      periodView = 'months';
+      renderPeriodPicker();
     });
     yearSwitch.addEventListener('click', () => {
       periodView = periodView === 'months' ? 'years' : 'months';
       renderPeriodPicker();
-    });
-    document.addEventListener('click', (event) => {
-      if (!event.target.closest('.calendar-period-control')) {
-        periodPopover.hidden = true;
-        periodToggle.setAttribute('aria-expanded', 'false');
-      }
     });
     previousButtons.forEach((button) => button.addEventListener('click', () => changeMonth(-1)));
     nextButtons.forEach((button) => button.addEventListener('click', () => changeMonth(1)));

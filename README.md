@@ -1,6 +1,6 @@
-# Sonary v0.1.55 — Telegram Update
+# Sonary v0.2 — API Update
 
-Sonary is a personal music diary. This release adds Telegram as an optional second factor.
+Sonary is a personal music diary. Version 0.2 introduces API v1 and moves SonaryBot to a scoped HTTP client.
 
 ## Features
 
@@ -21,7 +21,7 @@ Some elements intended for future functionality remain as placeholders. General 
 
 ## Tech Stack
 
-Python 3.12+, Flask/Jinja, PostgreSQL (psycopg 3), Flask-WTF, HTML/CSS/JavaScript, Pillow, Mutagen, imageio-ffmpeg, pyotp, and qrcode. SMTP uses Python’s standard library. Bootstrap Icons and some client-side libraries are loaded from a CDN and therefore require network access.
+Python 3.12+, Flask/Jinja, PostgreSQL (psycopg 3), Flask-WTF, HTML/CSS/JavaScript, Pillow, Mutagen, imageio-ffmpeg, pyotp, and qrcode. SMTP uses Python’s standard library. Bootstrap Icons and Swagger UI are served locally. Some optional client libraries use a CDN.
 
 ## Installation
 
@@ -90,7 +90,7 @@ psql -h localhost -U sonary -d Users -v ON_ERROR_STOP=1 -f migrations/008_telegr
 
 For an **existing installation** already at migrations 001–005, back up the database and apply only missing migrations 006, 007 and 008 in order. From version 0.1 with 007 already installed, apply only 008. Skip 008 if telegram_connections is already installed. Do not run `schema.sql` against it. Migrations are not run automatically; do not reapply an already-applied migration. Existing accounts retain access, and their historical email addresses are not marked verified automatically. No database is modified as part of release packaging.
 
-6. Configure Telegram on Windows. The current bot uses a Windows file lock. Leave BOT_TOKEN empty if running Flask without Telegram. For the integration, follow [database permissions and bot setup](SonaryBot/README.md). From the repository root in PowerShell, create the bot environment and copy the example only on first installation.
+6. Configure Telegram on Windows. The current bot uses a Windows file lock. Leave BOT_TOKEN empty if running Flask without Telegram. For the integration, follow [bot setup](SonaryBot/README.md). From the repository root in PowerShell, create the bot environment and copy the example only on first installation.
 
     ~~~powershell
     py -3.12 -m venv SonaryBot/.venv
@@ -98,15 +98,21 @@ For an **existing installation** already at migrations 001–005, back up the da
     if (!(Test-Path SonaryBot/.env)) { Copy-Item SonaryBot/.env.example SonaryBot/.env }
     ~~~
 
-   Set both DB_NAME values to the same PostgreSQL database (Users in the example). Use the same private BOT_TOKEN for @sonary_notice_bot in both environments. Only the operator of that bot can run this integration. Keep SECRET_KEY and SMTP credentials in the Flask environment only.
+   Use the same BOT_TOKEN for @sonary_notice_bot in both private environments. Generate a separate random SONARY_SERVICE_TOKEN using the same generator as for SECRET_KEY and share it only between Flask and SonaryBot. Set SONARY_SERVICE_SCOPES to `telegram:link telegram:connection` in Flask. Use `http://127.0.0.1:5000/api/v1` for SONARY_API_URL locally. Only Flask needs PostgreSQL, SMTP credentials and SECRET_KEY.
 
-7. Stop any previous polling instance and Flask server. Run ./Start-Sonary.ps1 from PowerShell to start both processes, or start the bot in its own terminal with ./SonaryBot/.venv/Scripts/python.exe SonaryBot/script.py and run Flask in the activated root environment. For Flask alone, use the same command below.
+7. Stop older polling jobs before starting both services. On Windows run `start_sonary.bat` from the project root. Use `stop_sonary.bat` to stop the managed processes. The launcher checks the process ID, start time, executable, script and run identifier. For Flask alone, use the activated root environment.
 
 ```sh
 python app.py
 ```
 
 Open http://127.0.0.1:5000. Create your own account; no predefined users or test password are provided. The Flask development server is not intended for public production deployments.
+
+### API v1
+
+The [API architecture](API_ARCHITECTURE.md) covers 25 operations, permissions and the planned media model. Enable API_DOCS_ENABLED=true locally for [Swagger UI](http://127.0.0.1:5000/api/docs) and the [OpenAPI document](http://127.0.0.1:5000/api/openapi.json). Documentation is disabled by default. Sign in on the same host and complete any required 2FA. User writes require CSRF protection. Requests made in Swagger UI affect the signed-in account. Keep service tokens out of browsers.
+
+Migration 008 is required for Telegram. Version 0.2 adds no migration after 008. A full live Telegram OTP exchange after the API transition remains unverified.
 
 ### Connecting an account
 
@@ -130,6 +136,7 @@ The repository does not contain user music files, accounts, or private data from
 Sonary/
 ├── app.py / config.py / database.py / permissions.py
 ├── SonaryBot/
+├── api/
 ├── auth/
 ├── diary/
 ├── main/
@@ -151,13 +158,13 @@ Sonary/
 
 ## Development Tools
 
-Useful Python and Node tests are retained, but they were not run as part of release packaging. Python test dependencies are listed in `requirements-dev.txt`; use a separate disposable PostgreSQL database. Node tests use the built-in `node:test` module. This release does not claim that the entire inherited test suite passes.
+Release preparation included selected API, playlist and frontend tests. Python test dependencies are listed in `requirements-dev.txt`; use a separate disposable PostgreSQL database. Node tests use the built-in `node:test` module. This release does not claim that the entire inherited test suite passes.
 
 `console.py`, `developer_console.py`, and `models/` are retained unchanged as separate tools and legacy prototypes; they are not required for `python app.py`. Optional desktop console dependencies are listed in `requirements-tools.txt`; the GUI requires Tk. The main frontend makes requests to a local debug console at `127.0.0.1:5001`. Do not expose the developer console to the internet. Console models may modify database data, so use them only with a separate development database.
 
 ## Project Status
 
-Sonary is an early public **0.x** development release under active development. Version 0.1.55 includes the security and registration changes documented in [CHANGELOG.md](CHANGELOG.md). Future development plans do not imply that the corresponding features are already available; a public hosted deployment requires separate preparation.
+Sonary is an early public **0.x** development release under active development. Version 0.2 includes the API and interface changes documented in [CHANGELOG.md](CHANGELOG.md). Future development plans do not imply that the corresponding features are already available; a public hosted deployment requires separate preparation.
 
 ## License
 

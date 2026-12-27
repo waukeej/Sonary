@@ -8,14 +8,16 @@ from playlists.queries import count_owned as playlist_count
 bp = Blueprint('profile_backend', __name__, url_prefix='/settings')
 
 
-def profile_data(user):
-    return dict(id=user['user_id'], username=user['username'], email=user['email'],
+def profile_data(user, *, counts=True):
+    profile = dict(id=user['user_id'], username=user['username'], email=user['email'],
                 display_name=user['display_name'], name=user['display_name'] or user['username'],
                 bio=user['bio'], city=user['city'], location=user['city'],
                 avatar_url=url_for('profile_backend.avatar', filename=user['avatar_filename']) if user['avatar_filename'] else '',
                 profile_visibility=user['profile_visibility'],
-                joined_date=user['created_at'].strftime('%d.%m.%Y') if user['created_at'] else '—',
-                track_count=count_owned(user['user_id']), playlist_count=playlist_count(user['user_id']))
+                joined_date=user['created_at'].strftime('%d.%m.%Y') if user['created_at'] else '—')
+    if counts:
+        profile.update(track_count=count_owned(user['user_id']), playlist_count=playlist_count(user['user_id']))
+    return profile
 
 
 @bp.get('/profile')
@@ -42,6 +44,10 @@ def update_profile():
 def avatar(filename):
     if filename != g.user['avatar_filename']:
         abort(404)
+    return serve_avatar(filename)
+
+
+def serve_avatar(filename):
     try:
         path = services.avatar_path(filename)
     except ValueError:

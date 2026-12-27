@@ -1,12 +1,26 @@
 {% extends 'layouts/app.html' %}
 {% block body_class %}persistent-shell{% endblock %}
 {% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/calendar.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
 <script src="{{ url_for('static', filename='js/player-shell.js') }}"></script>
 <style>
   .persistent-shell .main-container {min-height:0;margin:0!important;padding:0!important;display:flex;flex:1}
   .persistent-shell .content-wrapper {min-height:0;min-width:0;margin:0!important;padding:0!important;display:flex;flex-direction:column}
-  #sonaryPage {display:block;width:100%;min-height:0;flex:1;border:0}
+  #sonaryPage {display:block;width:100%;min-height:0;border:0}
   .persistent-shell .player-bar {position:relative!important;bottom:auto!important;left:auto!important;right:auto!important;flex-shrink:0;z-index:40}
 </style>
 {% endblock %}
-{% block content %}<iframe id="sonaryPage" src="{{ request.full_path.rstrip('?') }}" title="Sonary" allow="autoplay"></iframe>{% endblock %}
+{% block content %}
+{% include 'components/page_loading.html' %}
+<div class="page-stage" data-state="loading" data-entries="{{ available_tracks|length }}">
+  <div class="page-loading" aria-hidden="true" data-no-i18n></div>
+  <div class="page-error" role="alert">
+    <h2>Сервер недоступен</h2>
+    <p>Не удалось подключиться к Sonary</p>
+    <button type="button">Повторить</button>
+  </div>
+  <script src="{{ url_for('static', filename='js/loading-state.js') }}"></script>
+  <iframe id="sonaryPage" src="{{ request.full_path.rstrip('?') }}" title="Sonary" allow="autoplay"></iframe>
+</div>
+{% endblock %}

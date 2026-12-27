@@ -1,9 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   const hero = document.querySelector('.profile-hero');
-  const settingsModal = document.getElementById('settingsModal');
   const profileModal = document.getElementById('profileEditModal');
   const profileHeaderModal = document.getElementById('profileHeaderModal');
-  if (!hero || !settingsModal || !profileModal || !profileHeaderModal) return;
+  if (!hero || !profileModal || !profileHeaderModal) return;
   let editButton = hero.querySelector('.profile-settings-btn');
   if (!editButton) {
     editButton = document.createElement('button'); editButton.className = 'profile-settings-btn'; editButton.type = 'button'; editButton.title = 'Редактировать профиль'; editButton.setAttribute('aria-label', 'Редактировать профиль'); editButton.innerHTML = '<i class="bi bi-pencil"></i>'; hero.append(editButton);

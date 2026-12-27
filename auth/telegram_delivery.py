@@ -56,7 +56,9 @@ def deliver(chat_id, text, *, otp=False):
 
 
 def polling_ready():
-    marker = Path(__file__).resolve().parents[1] / 'SonaryBot' / 'polling.ready'
+    root = Path(__file__).resolve().parents[1]
+    bot = root / 'SonaryBot' if (root / 'SonaryBot').is_dir() else root.parent / 'SonaryBot'
+    marker = bot / 'polling.ready'
     try:
         return bool(current_app.config.get('BOT_TOKEN')) and 0 <= time.time() - marker.stat().st_mtime < 35
     except OSError:

@@ -7,7 +7,13 @@ def find(id, lock=False):
     return get_db().execute('SELECT p.*,u.username AS author FROM playlists p JOIN users u USING(user_id) WHERE playlist_id=%s'
                             + (' FOR UPDATE OF p' if lock else ''), (id,)).fetchone()
 
-def list_owned(user_id, filters=None):
+def choices(user_id):
+    return get_db().execute('''SELECT playlist_id AS id, title FROM playlists
+        WHERE user_id=%s AND system_key IS NULL ORDER BY created_at DESC, playlist_id DESC''',
+        (user_id,)).fetchall()
+
+
+def list_owned(user_id, filters=None, window=None):
     filters = filters or {}
     clauses, values = ['p.user_id=%s'], [user_id]
     for key, condition in [('date_from', 'p.created_at::date >= %s'), ('date_to', 'p.created_at::date <= %s')]:
@@ -16,14 +22,17 @@ def list_owned(user_id, filters=None):
     if filters.get('mood'):
         clauses.append("EXISTS (SELECT 1 FROM playlist_tracks pt JOIN tracks t USING(track_id) WHERE pt.playlist_id=p.playlist_id AND t.mood=%s AND (t.user_id=%s OR t.privacy='public'))")
         values.extend([filters['mood'], user_id])
-    return get_db().execute('SELECT p.*,u.username AS author FROM playlists p JOIN users u USING(user_id) WHERE '
-                            + ' AND '.join(clauses) + " ORDER BY CASE WHEN p.system_key='liked' THEN 0 ELSE 1 END,p.created_at DESC,p.playlist_id DESC", values).fetchall()
+    return get_db().execute('''SELECT p.*,u.username AS author,
+        (SELECT count(*) FROM playlist_tracks pt JOIN tracks t USING(track_id)
+         WHERE pt.playlist_id=p.playlist_id AND (t.user_id=p.user_id OR t.privacy='public')) AS track_count
+        FROM playlists p JOIN users u USING(user_id) WHERE '''
+                            + ' AND '.join(clauses) + " ORDER BY CASE WHEN p.system_key='liked' THEN 0 ELSE 1 END,p.created_at DESC,p.playlist_id DESC" + (" LIMIT %s OFFSET %s" if window else ""), values + list(window or ())).fetchall()
 
 def count_owned(user_id):
     return get_db().execute('SELECT count(*) AS n FROM playlists WHERE user_id=%s', (user_id,)).fetchone()['n']
 
-def tracks(id, user_id):
-    return get_db().execute("SELECT t.* FROM playlist_tracks pt JOIN tracks t USING(track_id) WHERE playlist_id=%s AND (t.user_id=%s OR t.privacy='public') ORDER BY t.track_id", (id, user_id)).fetchall()
+def tracks(id, user_id, window=None):
+    return get_db().execute("SELECT t.* FROM playlist_tracks pt JOIN tracks t USING(track_id) WHERE playlist_id=%s AND (t.user_id=%s OR t.privacy='public') ORDER BY t.track_id" + (" LIMIT %s OFFSET %s" if window else ""), (id, user_id) + (window or ())).fetchall()
 
 def available(user_id):
     return get_db().execute('SELECT * FROM tracks WHERE user_id=%s ORDER BY track_id DESC', (user_id,)).fetchall()

@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     welcomeFooter.hidden = name === 'register-agreement';
     if (name === 'register-agreement') syncAgreementIdentity();
     const firstInput = card.querySelector(`.welcome-view[data-view="${name}"] input`);
-    if (name !== 'home' && name !== 'register-agreement') setTimeout(() => firstInput?.focus(), 220);
+    if (name !== 'home' && name !== 'register-agreement') firstInput?.focus({preventScroll:true});
   };
   const back = () => show(state.history.pop() || 'home', false);
   const factorForm = document.querySelector('[data-view="login-factor"]');

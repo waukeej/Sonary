@@ -17,6 +17,13 @@
     </button>
   </section>
   {% if not diary_tracks %}<p class="diary-empty-results">Нет подходящих треков</p>{% endif %}
+  {% if diary_tracks|length > 1 %}
+  <script>
+    const diary = document.currentScript.closest('main');
+    diary.classList.toggle('grid-view',
+      document.documentElement.dataset.diaryView === 'grid' && diary.clientWidth >= 900);
+  </script>
+  {% endif %}
   <section class="diary-track-list" id="diaryTrackList">{% for track in diary_tracks %}{{ track_card(track) }}{% endfor %}</section>
 </main>
 {% endblock %}

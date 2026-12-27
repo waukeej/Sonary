@@ -1,5 +1,6 @@
 (() => {
-  const duration = 300;
+  const duration = 180;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const pending = new WeakMap();
   const open = (modal) => {
     if (!modal) return;
@@ -7,20 +8,25 @@
     pending.delete(modal);
     modal.hidden = false;
     modal.classList.remove('is-closing');
-    requestAnimationFrame(() => requestAnimationFrame(() => !modal.hidden && !pending.has(modal) && modal.classList.add('is-open')));
+    modal.classList.add('is-open');
   };
   const close = (modal, afterClose) => {
     if (!modal || modal.hidden || modal.classList.contains('is-closing')) return;
     modal.classList.remove('is-open');
     modal.classList.add('is-closing');
-    pending.set(modal, setTimeout(() => {
+    const finish = () => {
       pending.delete(modal);
       modal.hidden = true;
       modal.classList.remove('is-closing');
       afterClose?.();
-    }, duration));
+    };
+    if (reduced.matches) finish();
+    else pending.set(modal, setTimeout(finish, duration));
   };
-  const swap = (from, to) => close(from, () => open(to));
+  const swap = (from, to) => {
+    close(from);
+    open(to);
+  };
   const bindEditor = (modal, selector) => {
     const form = modal.querySelector('form');
     const cancel = () => {

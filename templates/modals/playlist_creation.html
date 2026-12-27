@@ -9,5 +9,4 @@
       <label>Короткое описание <textarea name="playlistDescription" rows="4" placeholder="До 50 слов">{{ draft.get('playlistDescription','') }}</textarea><span class="field-hint">Не более 50 слов</span></label>
       <label>Приватность плейлистов <select name="privacy"><option value="private">Только мне</option><option value="public" {% if draft.get('privacy', 'private') == 'public' %}selected{% endif %}>Всем пользователям</option></select></label>
       <button class="add-tracks-placeholder" type="button" data-create-pick-tracks><i class="bi bi-plus-lg"></i> Добавить треки</button>
-
 {% endcall %}

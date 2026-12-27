@@ -18,7 +18,10 @@ def ids(data, key):
         raise ValueError()
     if any(isinstance(v, bool) or not re.fullmatch(r'[1-9][0-9]*', str(v)) for v in values):
         raise ValueError()
-    return sorted(set(int(v) for v in values))
+    result = sorted(set(int(v) for v in values))
+    if result[-1] > 2147483647:
+        raise ValueError()
+    return result
 
 def cover_path(filename):
     if not filename or not re.fullmatch(r'[a-f0-9]{32}\.png', filename):

@@ -14,7 +14,7 @@ def view_playlist(row):
              url_for('playlists.cover', playlist_id=row['playlist_id']) if row['cover_filename'] else
              url_for('static', filename='images/sonary-logo.jpg'))
     return dict(row, id=row['playlist_id'], detail_url=url_for('playlists.detail', playlist_id=row['playlist_id']),
-                track_count=len(queries.tracks(row['playlist_id'], g.user['user_id'])),
+                track_count=row['track_count'] if 'track_count' in row else len(queries.tracks(row['playlist_id'], g.user['user_id'])),
                 cover=cover,
                 date=row['created_at'].strftime('%d.%m.%Y'), time=row['created_at'].strftime('%H:%M'))
 

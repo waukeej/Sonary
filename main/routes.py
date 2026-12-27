@@ -22,18 +22,20 @@ def diary():
 @bp.get('/profile')
 @login_required
 def profile():
+    rows = track_queries.list_owned(g.user['user_id'])
     return render_template('profile.html', profile=profile_data(g.user),
                            profile_playlists=[view_playlist(r) for r in playlist_queries.list_owned(g.user['user_id'])
                                               if not r.get('system_key')],
-                           profile_tracks=[view_track(row) for row in track_queries.list_owned(g.user['user_id'])],
-                           diary_activity=activity_data(g.user))
+                           profile_tracks=[view_track(row) for row in rows],
+                           diary_activity=activity_data(g.user, rows))
 
 
 @bp.get('/calendar')
 @login_required
 def calendar():
-    return render_template('calendar.html', diary_activity=activity_data(g.user),
-                           calendar_tracks=[view_track(row) for row in track_queries.list_owned(g.user['user_id'])])
+    rows = track_queries.list_owned(g.user['user_id'])
+    return render_template('calendar.html', diary_activity=activity_data(g.user, rows),
+                           calendar_tracks=[view_track(row) for row in rows])
 
 
 @bp.get('/playlists')

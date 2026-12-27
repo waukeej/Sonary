@@ -12,7 +12,7 @@ function environment(language, dark, storage = new Map(), blocked = false) {
     addEventListener(_, fn) { this.change = fn; }
   }]));
   const document = {
-    documentElement: { dataset: {} },
+    documentElement: { dataset: {}, classList: { toggle() {} } },
     addEventListener(name, fn) { events[name] = fn; },
     dispatchEvent() {},
     getElementById(id) { return controls[id]; }

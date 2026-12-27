@@ -10,8 +10,8 @@ test('shell navigates a persistent frame and Back/Forward do not replace the run
   const update=value=>{location.href=new URL(value,location.href).href;};
   const frame={contentWindow:{location:{replace:value=>loads.push(value)}},addEventListener:(name,fn)=>handlers.load=fn};
   const player={bindDocument:()=>bound++};
-  const context={URL,location,window:{SonaryPlayer:player},addEventListener:(name,fn)=>handlers[name]=fn,
-    document:{getElementById:()=>frame,querySelector:()=>null},
+  const context={URL,location,Event:class {},window:{SonaryPlayer:player},addEventListener:(name,fn)=>handlers[name]=fn,
+    document:{getElementById:()=>frame,querySelector:()=>null,addEventListener(){},dispatchEvent(){}},
     history:{replaceState:(state,title,value)=>{entries[at]=value;update(value);},pushState:(state,title,value)=>{entries.splice(++at);entries.push(value);update(value);}}};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../static/js/player-shell.js'),'utf8'),context);
   handlers.DOMContentLoaded();

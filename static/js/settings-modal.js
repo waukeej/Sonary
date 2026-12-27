@@ -16,6 +16,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   openButton?.addEventListener('click', () => { window.SonaryModal?.open(modal); });
   closeButton?.addEventListener('click', closeModal);
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || !modal || modal.hidden) return;
+    if (document.querySelector('.settings-modal:not([hidden]):not(#settingsModal), .creation-modal:not([hidden])')) return;
+    event.preventDefault();
+    closeModal();
+  });
   modal?.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
 
   modal?.querySelectorAll('.settings-tab').forEach((tab) => {

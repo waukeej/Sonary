@@ -2,17 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const page = document.querySelector('.playlist-detail-page');
   const moreButton = document.getElementById('playlistMoreBtn');
   const moreMenu = document.getElementById('playlistMoreMenu');
-  const closeMoreMenu = () => {
-    if (!moreMenu) return;
-    moreMenu.hidden = true; moreButton.setAttribute('aria-expanded', 'false');
-  };
-  moreButton?.addEventListener('click', () => {
-    moreMenu.hidden = !moreMenu.hidden;
-    moreButton.setAttribute('aria-expanded', String(!moreMenu.hidden));
-  });
-  document.addEventListener('click', event => {
-    if (moreMenu && !moreMenu.hidden && !event.target.closest('.playlist-more-wrap')) closeMoreMenu();
-  });
+  const closeMoreMenu = moreButton && moreMenu &&
+    window.SonaryUI.anchoredMenu(moreButton, moreMenu, 'playlist-more');
   moreMenu?.querySelector('[data-delete-playlist]')?.addEventListener('click', () => {
     window.openDeleteMockDialogs?.([page.querySelector('.playlist-hero')], () => {}, 'плейлист',
       () => window.SonaryPlaylists.send(`/playlist/${page.dataset.playlistId}/delete`, new FormData()));
